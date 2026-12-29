@@ -12,6 +12,7 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { chromium } from 'playwright-core';
+import ffmpegStatic from 'ffmpeg-static';
 
 const execFileAsync = promisify(execFile);
 
@@ -343,7 +344,8 @@ async function generateAutonomousCloudPost(slot, history) {
 
       // Synthesize 9s gentle felt-piano ambient pad + slow Ken Burns zoom with FFmpeg
       const mp4Path = path.join(tmpDir, `reel_${stamp}.mp4`);
-      await execFileAsync('ffmpeg', [
+      const ffmpegBin = ffmpegStatic || 'ffmpeg';
+      await execFileAsync(ffmpegBin, [
         '-y',
         '-loop', '1',
         '-t', '9',
