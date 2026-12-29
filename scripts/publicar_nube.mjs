@@ -49,6 +49,43 @@ function writeJson(filePath, value) {
   fs.writeFileSync(filePath, JSON.stringify(value, null, 2) + '\n', 'utf8');
 }
 
+const PUBLISH_TIME_ZONE = 'America/Mexico_City';
+const SCHEDULE_SLOTS = {
+  '45 13 * * *': 'morning',
+  '30 20 * * *': 'midday',
+  '30 3 * * *': 'night',
+  '45 13 * * 0-6': 'morning',
+  '30 20 * * 0-6': 'midday',
+  '30 3 * * 0-6': 'night',
+};
+const SLOT_MINUTE = { morning: 465, midday: 870, night: 1290 };
+
+function mexicoClock(date) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: PUBLISH_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(date);
+  const fields = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return [`${fields.year}-${fields.month}-${fields.day}`, Number(fields.hour) * 60 + Number(fields.minute)];
+}
+
+function automaticSlotDate(date, slot, cron) {
+  const [day, minutes] = mexicoClock(date);
+  // A delayed cron can start after midnight. Use the date of its intended local slot.
+  if (!cron || minutes >= SLOT_MINUTE[slot]) return day;
+  return mexicoClock(new Date(date.getTime() - 86400000))[0];
+}
+
+function alreadyPublishedSlot(history, slot, slotDate) {
+  return history.some((entry) => entry.externalMediaId && entry.slot === slot &&
+    (entry.slotDate || (entry.publishedAt && mexicoClock(new Date(entry.publishedAt))[0])) === slotDate);
+}
+
 function detectMexicoSlot() {
   if (['morning', 'midday', 'night'].includes(SLOT_OVERRIDE)) return SLOT_OVERRIDE;
   const cdmxHour = Number(
@@ -579,7 +616,16 @@ async function publishLiveToInstagram(item) {
 }
 
 async function main() {
-  const slot = detectMexicoSlot();
+  const automaticCron = process.env.GITHUB_EVENT_NAME === 'schedule';
+  const recoveryDate = process.env.TINTA_RECOVERY_DATE || '';
+  const automatic = automaticCron || Boolean(recoveryDate);
+  const trigger = automaticCron ? readJsonSafe(process.env.GITHUB_EVENT_PATH || '', {}) : {};
+  const slot = SCHEDULE_SLOTS[trigger.schedule] || detectMexicoSlot();
+  const slotDate = automaticSlotDate(new Date(), slot, automaticCron);
+  if (recoveryDate && recoveryDate !== slotDate) {
+    console.log('[RECUPERACION] Fecha fuera de la recuperación nocturna autorizada.');
+    return;
+  }
   console.log(`[Tinta en Pausa 24/7] Inicio | slot=${slot} | dry_run=${DRY_RUN} | force_generate=${FORCE_GENERATE}`);
 
   if (!META_TOKEN || !IG_ID) {
@@ -592,6 +638,10 @@ async function main() {
 
   const queue = readJsonSafe(QUEUE_FILE, []);
   const history = readJsonSafe(HISTORY_FILE, []);
+  if (automatic && alreadyPublishedSlot(history, slot, slotDate)) {
+    console.log(`[TURNO YA ATENDIDO] ${slotDate} · ${slot}`);
+    return;
+  }
 
   let selectedItem = null;
   let fromQueue = false;
@@ -649,6 +699,7 @@ async function main() {
     author: selectedItem.author,
     kind: selectedItem.kind,
     slot,
+    slotDate,
     generatedInCloud: Boolean(selectedItem.generatedInCloud),
     externalMediaId: res.publishedMediaId,
     storyMediaId: res.storyMediaId,
