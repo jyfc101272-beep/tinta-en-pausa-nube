@@ -352,7 +352,7 @@ async function generateAutonomousCloudPost(slot, history) {
         '-i', framePng,
         '-f', 'lavfi',
         '-t', '9',
-        '-i', 'aevalsrc=0.12*sin(2*PI*220*t)*exp(-0.18*mod(t,3))+0.09*sin(2*PI*261.63*t)*exp(-0.22*mod(t,3))+0.07*sin(2*PI*329.63*t)*exp(-0.15*mod(t,4.5)):s=44100:c=stereo',
+        '-i', "aevalsrc='0.12*sin(2*PI*220*t)*exp(-0.18*mod(t,3))+0.09*sin(2*PI*261.63*t)*exp(-0.22*mod(t,3))+0.07*sin(2*PI*329.63*t)*exp(-0.15*mod(t,4.5))':s=44100:c=stereo",
         '-filter_complex',
         "[0:v]scale=1166:2074,zoompan=z='min(zoom+0.0007,1.07)':d=270:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30,format=yuv420p[v];[1:a]lowpass=f=1100,afade=t=in:st=0:d=1.5,afade=t=out:st=7.2:d=1.8[a]",
         '-map', '[v]',
