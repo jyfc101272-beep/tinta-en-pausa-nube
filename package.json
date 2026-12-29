@@ -1,0 +1,10 @@
+{
+  "name": "tinta-en-pausa-nube",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Motor autónomo 24/7 para @tinta.enpausa vía GitHub Actions y Meta Graph API oficial",
+  "dependencies": {
+    "playwright-core": "^1.51.1"
+  }
+}
