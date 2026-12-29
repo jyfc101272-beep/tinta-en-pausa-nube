@@ -9,9 +9,6 @@ on:
     - cron: '30 20 * * 0-6'
     # 21:30 PM — Ventana Noche / Pausa Nocturna y Reels
     - cron: '30 3 * * 0-6'
-  push:
-    branches: [main]
-    paths: ['.github/workflows/publicar_tinta_enpausa.yml']
   workflow_dispatch:
     inputs:
       dry_run:
@@ -44,7 +41,6 @@ concurrency:
 
 jobs:
   publicar:
-    if: github.event_name != 'push' || github.event.head_commit.message == 'Recuperar turno del 28 de diciembre y reactivar horario'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -67,8 +63,7 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_TAG: tinta-en-pausa-media
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
-          SLOT_OVERRIDE: ${{ github.event_name == 'push' && 'night' || inputs.slot || 'auto' }}
-          TINTA_RECOVERY_DATE: ${{ github.event_name == 'push' && '2026-12-28' || '' }}
+          SLOT_OVERRIDE: ${{ inputs.slot || 'auto' }}
           FORCE_GENERATE: ${{ inputs.force_generate || 'false' }}
         run: node scripts/publicar_nube.mjs
 
