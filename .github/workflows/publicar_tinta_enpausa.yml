@@ -1,0 +1,80 @@
+name: Publicador Autónomo 24/7 (@tinta.enpausa)
+
+on:
+  schedule:
+    # America/Mexico_City (UTC-6 todo el año):
+    # 07:45 AM — Ventana Mañana / Café
+    - cron: '45 13 * * *'
+    # 14:30 PM — Ventana Sobremesa / Carrusel Profundo
+    - cron: '30 20 * * *'
+    # 21:30 PM — Ventana Noche / Pausa Nocturna y Reels
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Modo simulacro (verifica token, cola y render sin publicar en Instagram)'
+        required: false
+        default: false
+        type: boolean
+      slot:
+        description: 'Forzar ventana horaria (auto, morning, midday, night)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - morning
+          - midday
+          - night
+      force_generate:
+        description: 'Probar generador autónomo infinito (Chrome + FFmpeg en la nube)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tinta-en-pausa-autopilot
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Instalar dependencias mínimas (playwright-core)
+        run: npm install --no-audit --no-fund
+
+      - name: Ejecutar motor autónomo @tinta.enpausa
+        env:
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          INSTAGRAM_BUSINESS_ACCOUNT_ID: ${{ secrets.INSTAGRAM_BUSINESS_ACCOUNT_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_TAG: tinta-en-pausa-media
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          SLOT_OVERRIDE: ${{ inputs.slot || 'auto' }}
+          FORCE_GENERATE: ${{ inputs.force_generate || 'false' }}
+        run: node scripts/publicar_nube.mjs
+
+      - name: Guardar progreso de cola e historial
+        run: |
+          if [ -n "$(git status --porcelain cola_nube.json historial_publicados.json)" ]; then
+            git config user.name "Tinta en Pausa Bot"
+            git config user.email "bot@tinta-en-pausa.local"
+            git add cola_nube.json historial_publicados.json
+            git commit -m "Autopiloto 24/7: actualizar cola e historial"
+            git push
+          else
+            echo "Sin cambios en cola_nube.json o historial_publicados.json."
+          fi
