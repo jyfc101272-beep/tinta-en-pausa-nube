@@ -347,8 +347,6 @@ async function generateAutonomousCloudPost(slot, history) {
       const ffmpegBin = ffmpegStatic || 'ffmpeg';
       await execFileAsync(ffmpegBin, [
         '-y',
-        '-loop', '1',
-        '-t', '9',
         '-i', framePng,
         '-f', 'lavfi',
         '-t', '9',
@@ -357,6 +355,7 @@ async function generateAutonomousCloudPost(slot, history) {
         "[0:v]scale=1166:2074,zoompan=z='min(zoom+0.0007,1.07)':d=270:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30,format=yuv420p[v];[1:a]lowpass=f=1100,afade=t=in:st=0:d=1.5,afade=t=out:st=7.2:d=1.8[a]",
         '-map', '[v]',
         '-map', '[a]',
+        '-t', '9',
         '-c:v', 'libx264',
         '-preset', 'veryfast',
         '-crf', '20',
