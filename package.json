@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Motor autónomo 24/7 para @tinta.enpausa vía GitHub Actions y Meta Graph API oficial",
   "dependencies": {
+    "ffmpeg-static": "^5.2.0",
     "playwright-core": "^1.51.1"
   }
 }
