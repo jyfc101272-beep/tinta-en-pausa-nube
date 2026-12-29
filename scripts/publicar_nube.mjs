@@ -19,7 +19,7 @@ const execFileAsync = promisify(execFile);
 const ROOT = process.cwd();
 const QUEUE_FILE = path.join(ROOT, 'cola_nube.json');
 const HISTORY_FILE = path.join(ROOT, 'historial_publicados.json');
-const QUOTES_FILE = path.join(ROOT, 'data/quotes_verificadas.json');
+const QUOTES_FILE = path.join(ROOT, 'data/codex-corpus.json');
 const DOSSIERS_FILE = path.join(ROOT, 'data/dossiers_filosoficos.json');
 
 const META_TOKEN = (process.env.META_ACCESS_TOKEN || '').trim();
@@ -282,16 +282,21 @@ function buildEditorialSlideHtml({
 async function generateAutonomousCloudPost(slot, history) {
   const quotes = readJsonSafe(QUOTES_FILE, []);
   const dossiers = readJsonSafe(DOSSIERS_FILE, {});
-  if (!quotes.length) {
-    throw new Error('No se encontró data/quotes_verificadas.json para el modo autónomo infinito.');
+  if (!Array.isArray(quotes) || !quotes.length || quotes.some((entry) =>
+    !Number.isSafeInteger(entry?.id) ||
+    !['text', 'author', 'work', 'original', 'ref', 'translation', 'source'].every(
+      (field) => typeof entry[field] === 'string' && entry[field].trim(),
+    ) ||
+    !entry.source.startsWith('https://www.gutenberg.org/'))) {
+    throw new Error('Falta un corpus cotejado válido en data/codex-corpus.json.');
   }
 
-  const usedQuoteIds = new Set(history.map((h) => h.quoteId).filter(Boolean));
-  let quote = quotes.find((q) => !usedQuoteIds.has(q.id));
-  if (!quote) {
-    // Full cycle completed: pick oldest used quote
-    quote = quotes[history.length % quotes.length];
-  }
+  const codexHistory = history.filter(({ quoteId }) => String(quoteId).startsWith('codex:'));
+  const usedQuoteIds = new Set(codexHistory.map(({ quoteId }) => quoteId));
+  const quote = quotes.find(({ id }) => !usedQuoteIds.has(`codex:${id}`)) ||
+    quotes[codexHistory.length % quotes.length];
+  const quoteWork = `${quote.work} · ${quote.ref}`;
+  const sourceLine = `Fuente · ${quote.author}, ${quoteWork} · ${quote.translation} · ${quote.source}`;
 
   const dossierKey = normalizeKey(quote.author);
   const dossier = dossiers[dossierKey] || {
@@ -331,7 +336,7 @@ async function generateAutonomousCloudPost(slot, history) {
           heading: '',
           body: `«${quote.text}»`,
           author: quote.author,
-          work: `${quote.work}${quote.year ? ` (${quote.year})` : ''}`,
+          work: quoteWork,
           slideIndex: 1,
           totalSlides: 1,
           isStory: false,
@@ -373,14 +378,14 @@ async function generateAutonomousCloudPost(slot, history) {
           heading: `Lo que casi nadie lee detrás de esta frase de *${quote.author}*.`,
           body: `${dossier.keyConcept}. Un archivo en 6 páginas para leer despacio.`,
           author: quote.author,
-          work: `${quote.work}${quote.year ? ` (${quote.year})` : ''}`,
+          work: quoteWork,
         },
         {
           eyebrow: 'LA CITA EXACTA',
           heading: '',
           body: `«${quote.text}»`,
           author: quote.author,
-          work: `${quote.work}${quote.year ? ` (${quote.year})` : ''}`,
+          work: quoteWork,
         },
         {
           eyebrow: 'CORRIENTE FILOSÓFICA',
@@ -487,11 +492,11 @@ async function generateAutonomousCloudPost(slot, history) {
     }
   }
 
-  const caption = `«${quote.text}»\n— ${quote.author}, ${quote.work}${quote.year ? ` (${quote.year})` : ''}.\n\n${dossier.modernLens}\n\nSi quieres seguir leyendo: ${dossier.furtherReading}\n\nGuárdalo para cuando vuelva el ruido.\n\n#filosofia #literaturaclasica #pensardespacio #lecturas #tintaenpausa #estoicismo`;
+  const caption = `«${quote.text}»\n— ${quote.author}, ${quote.work}${quote.year ? ` (${quote.year})` : ''}.\n\n${dossier.modernLens}\n\nSi quieres seguir leyendo: ${dossier.furtherReading}\n\nGuárdalo para cuando vuelva el ruido.\n\n${sourceLine}\n\n#filosofia #literaturaclasica #pensardespacio #lecturas #tintaenpausa #estoicismo`;
 
   return {
     id: `auto-${stamp}`,
-    quoteId: quote.id,
+    quoteId: `codex:${quote.id}`,
     title: `${quote.author} — ${makeReel ? 'Reel Pausa Nocturna' : 'Carrusel Filosófico (6 slides)'}`,
     author: quote.author,
     pillar: makeReel ? 'pausa_nocturna' : 'a_pie_de_pagina',
