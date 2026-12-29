@@ -1,0 +1,116 @@
+{
+  "fiodor dostoievski": {
+    "school": "Realismo psicológico ruso · Precursor del existencialismo",
+    "keyConcept": "La conciencia escindida y el sentido frente al abismo",
+    "schoolExplanation": "Dostoievski llevó la novela al laboratorio del alma humana: antes que el existencialismo moderno, exploró cómo la *libertad interior* se pone a prueba cuando se desmoronan las certezas cómodas.",
+    "historicalContext": "Escrito tras sobrevivir a un simulacro de fusilamiento y cuatro años de prisión en Siberia, en el San Petersburgo convulso del siglo XIX.",
+    "portraitFilename": "retrato_dostoievski.jpg",
+    "furtherReading": "Empieza por «Noches blancas» (breve) o «Memorias del subsuelo».",
+    "modernLens": "Hoy vivimos hiperconectados pero con la misma fractura silenciosa: cumplir rutinas impecables mientras postergamos preguntarnos *para qué* sostenemos lo que hacemos."
+  },
+  "marco aurelio": {
+    "school": "Estoicismo romano imperial",
+    "keyConcept": "La ciudadela interior (Hegemonikón)",
+    "schoolExplanation": "El estoicismo tardío no busca apagar las emociones, sino construir una *ciudadela interior*: distinguir entre lo que ocurre afuera y el juicio voluntario que elegimos darle adentro.",
+    "historicalContext": "Anotaciones privadas redactadas en griego al amanecer durante campañas militares en la frontera del Danubio; nunca fueron pensadas para publicarse.",
+    "portraitFilename": "retrato_marco_aurelio.jpg",
+    "furtherReading": "«Meditaciones», Libros II y IV (edición Gredos o Alianza).",
+    "modernLens": "En un día dominado por notificaciones y urgencias ajenas, volver al hábito de examinarte cinco minutos en silencio sigue siendo el antídoto más sobrio."
+  },
+  "albert camus": {
+    "school": "Filosofía del absurdo · Humanismo mediterráneo",
+    "keyConcept": "Lucidez rebelde frente a lo absurdo",
+    "schoolExplanation": "Para Camus, el *absurdo* nace del choque entre nuestro deseo humano de sentido y el silencio indiferente del universo. Su respuesta no es la resignación, sino vivir con intensidad lúcida.",
+    "historicalContext": "Pensado entre el sol de Argelia y la Europa herida de la posguerra, buscando belleza y dignidad sin falsas promesas.",
+    "portraitFilename": "retrato_camus.jpg",
+    "furtherReading": "«El mito de Sísifo» (ensayo) y «El verano» (prosa poética).",
+    "modernLens": "Aceptar que la vida no trae garantía perfecta no quita luz; al contrario, nos devuelve el peso real de cada mañana, cada conversación y cada intento honesto."
+  },
+  "seneca": {
+    "school": "Estoicismo práctico · Filosofía como terapia del alma",
+    "keyConcept": "Dominio del tiempo y medicina de la ansiedad",
+    "schoolExplanation": "Séneca entendía la filosofía no como teoría académica, sino como *medicina cotidiana*: entrenar la mirada para no desperdiciar la vida en temores imaginarios ni distracciones vacías.",
+    "historicalContext": "Escrito en la Roma imperial de Nerón en forma de cartas íntimas a su amigo Lucilio, cuando el poder y la incertidumbre lo rodeaban a diario.",
+    "portraitFilename": "retrato_seneca.jpg",
+    "furtherReading": "«Sobre la brevedad de la vida» y «Cartas a Lucilio» (Cartas I y XIII).",
+    "modernLens": "A dos mil años de distancia, seguimos cambiando horas irrecuperables por ruido barato y ensayando catástrofes mentales que rara vez llegan a suceder."
+  },
+  "friedrich nietzsche": {
+    "school": "Vitalismo crítico · Perspectivismo filosófico",
+    "keyConcept": "Amor fati y creación a partir del caos",
+    "schoolExplanation": "Nietzsche desafió la comodidad del rebaño proponiendo el *amor fati*: abrazar incluso la tensión, el caos y el tropiezo como materia prima indispensable para crear una vida propia.",
+    "historicalContext": "Forjado durante largos paseos solitarios por los Alpes suizos en Sils Maria, escribiendo aforismos breves hechos para releerse despacio.",
+    "portraitFilename": "retrato_nietzsche.jpg",
+    "furtherReading": "«La gaya ciencia» y «El crepúsculo de los ídolos» (aforismos).",
+    "modernLens": "Vivimos obsesionados con eliminar toda incomodidad, olvidando que sin un poco de desorden interior jamás nace una decisión verdaderamente nuestra."
+  },
+  "franz kafka": {
+    "school": "Expresionismo centroeuropeo · Literatura de la vigilia",
+    "keyConcept": "La palabra como ruptura de la anestesia cotidiana",
+    "schoolExplanation": "Kafka convirtió la fragilidad, la espera y la extrañeza en un espejo implacable. Para él, leer y escribir no eran pasatiempos elegantes, sino actos de *despertar radical*.",
+    "historicalContext": "Escrito de madrugada en Praga tras jornadas en una oficina de seguros, en cartas y diarios que pidió destruir y que hoy definen el siglo XX.",
+    "portraitFilename": "retrato_kafka.jpg",
+    "furtherReading": "«Carta al padre», «Aforismos de Zürau» y «Cartas a Milena».",
+    "modernLens": "Cuando todo contenido está diseñado para anestesiarnos con suavidad, necesitamos más que nunca libros y silencios capaces de romper el hielo interior."
+  },
+  "fernando pessoa": {
+    "school": "Modernismo portugués · Filosofía de la heteronimia",
+    "keyConcept": "El desasosiego y la pluralidad del yo",
+    "schoolExplanation": "Pessoa inventó decenas de autores dentro de sí mismo (Bernardo Soares, Álvaro de Campos, Alberto Caeiro) para mostrar que nadie es una sola pieza y que el *desasosiego* es lucidez poética.",
+    "historicalContext": "Hallado en un baúl de madera en Lisboa con más de 25,000 fragmentos manuscritos escritos entre cafés tranquilos y oficinas de comercio.",
+    "portraitFilename": "retrato_pessoa.png",
+    "furtherReading": "«Libro del desasosiego» (fragmentos para abrir en cualquier página).",
+    "modernLens": "Muchas de nuestras heridas actuales no vienen de errores ruidosos, sino de las conversaciones, viajes y batallas interiores que dejamos sin vivir por cautela."
+  },
+  "jorge luis borges": {
+    "school": "Literatura metafísica · Idealismo poético",
+    "keyConcept": "El universo como biblioteca y el laberinto del tiempo",
+    "schoolExplanation": "Borges transformó preguntas milenarias de metafísica —el infinito, la memoria, el tiempo— en ficciones cristalinas donde *leer* resulta tan creador como escribir.",
+    "historicalContext": "Pensado en Buenos Aires mientras dirigía la Biblioteca Nacional y avanzaba su ceguera, rodeado paradójicamente de cientos de miles de libros.",
+    "portraitFilename": "retrato_borges.jpg",
+    "furtherReading": "«Ficciones», «El hacedor» y «Otras inquisiciones».",
+    "modernLens": "En una época que premia opinar rápido sobre todo, Borges recuerda una aristocracia más silenciosa: el orgullo de haber leído despacio y dejado que un libro nos transforme."
+  },
+  "epicteto": {
+    "school": "Estoicismo ético radical",
+    "keyConcept": "Prohairesis (la esfera inviolable de la elección)",
+    "schoolExplanation": "Epicteto enseñaba que ningún acontecimiento nos hiere por sí solo: lo que nos perturba es el *juicio* que añadimos. La libertad empieza donde termina el apego a lo que no controlamos.",
+    "historicalContext": "Nacido esclavo en Frigia y cojo tras los castigos de su amo, fundó en Nicópolis una escuela filosófica a la que acudían senadores y futuros emperadores.",
+    "portraitFilename": "retrato_marco_aurelio.jpg",
+    "furtherReading": "«Enquiridión (Manual)» — se lee en una tarde y se practica toda la vida.",
+    "modernLens": "Recordar cada mañana qué depende de ti y qué no reduce a la mitad el desgaste emocional de discutir con la realidad."
+  },
+  "emil cioran": {
+    "school": "Escepticismo aforístico · Tradición moralista francesa",
+    "keyConcept": "La lucidez insomne y el silencio terapéutico",
+    "schoolExplanation": "Cioran escribió desde el borde del insomnio como antídoto contra las ilusiones fáciles: paradójicamente, nombrar el vacío con ironía y belleza se vuelve una forma de *alivio*.",
+    "historicalContext": "Nacido en Rumania y exiliado en una buhardilla austera de París, pulió aforismos breves en francés con precisión quirúrgica.",
+    "furtherReading": "«En las cimas de la desesperación» y «Cuadernos (1957–1972)».",
+    "modernLens": "A veces el optimismo forzado agota más que la tristeza misma; leer una voz brutalmente honesta permite soltar la actuación y respirar."
+  },
+  "julio cortazar": {
+    "school": "Vanguardia latinoamericana · Poética de lo cotidiano",
+    "keyConcept": "Desautomatizar la costumbre y habitar el asombro",
+    "schoolExplanation": "Cortázar creía que la rutina vuelve invisible la vida. Su literatura abre grietas en lo ordinario para que el *encuentro*, el juego y el asombro vuelvan a sentirse reales.",
+    "historicalContext": "Escrito entre Buenos Aires y el París bohemio de los años sesenta, entre jazz, paseos sin mapa y tertulias nocturnas.",
+    "furtherReading": "«Rayuela» (Capítulos 1, 7 y 79) e «Historias de cronopios y de famas».",
+    "modernLens": "Releer a Cortázar recuerda que empezar de nuevo no es fracasar, sino negarse a vivir en piloto automático."
+  },
+  "alejandra pizarnik": {
+    "school": "Poesía del silencio · Neosurrealismo rioplatense",
+    "keyConcept": "El límite del lenguaje frente a la vida interior",
+    "schoolExplanation": "Pizarnik depuró cada poema hasta dejar solo lo esencial: explorar la grieta entre lo que el alma siente en silencio y lo poco que alcanzan a nombrar *las palabras de este mundo*.",
+    "historicalContext": "Escrito entre Buenos Aires y su estancia en París en los años sesenta, en diálogo constante con sus diarios íntimos.",
+    "furtherReading": "«Árbol de Diana» (poemas brevísimos) y «Extracción de la piedra de locura».",
+    "modernLens": "Hay mudanzas interiores que ocurren meses antes de que podamos explicarlas en voz alta; la poesía breve sirve justo para sostener ese tránsito."
+  },
+  "arthur schopenhauer": {
+    "school": "Pesimismo metafísico · Estética contemplativa",
+    "keyConcept": "La soledad fértil y la pausa del deseo",
+    "schoolExplanation": "Schopenhauer observó que el deseo insaciable nos empuja sin pausa de lo que ya tenemos hacia lo que nos falta. Solo la *contemplación estética* y la soledad consciente suspenden esa prisa.",
+    "historicalContext": "Elaborado en Alemania durante el siglo XIX, siendo uno de los primeros filósofos occidentales en dialogar profundamente con los Upanishads y el budismo.",
+    "portraitFilename": "retrato_schopenhauer.jpg",
+    "furtherReading": "«Aforismos sobre la sabiduría de la vida» (Parerga y paralipómena).",
+    "modernLens": "En una economía diseñada para recordarte cada minuto qué te falta, elegir la quietud y disfrutar tu propia compañía se vuelve un lujo filosófico."
+  }
+}
