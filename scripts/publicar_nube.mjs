@@ -592,9 +592,10 @@ async function main() {
   let fromQueue = false;
 
   if (!FORCE_GENERATE) {
+    const publishedIds = new Set(history.map((h) => h.id).filter(Boolean));
     selectedItem =
-      queue.find((x) => x.status === 'pending' && x.preferredSlot === slot) ||
-      queue.find((x) => x.status === 'pending') ||
+      queue.find((x) => x.status === 'pending' && !publishedIds.has(x.id) && x.preferredSlot === slot) ||
+      queue.find((x) => x.status === 'pending' && !publishedIds.has(x.id)) ||
       null;
     fromQueue = Boolean(selectedItem);
   }
