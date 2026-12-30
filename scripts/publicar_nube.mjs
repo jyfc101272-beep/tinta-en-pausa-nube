@@ -636,25 +636,34 @@ async function main() {
   const acct = await graphGet(IG_ID, { fields: 'id,username,media_count' });
   console.log(`[Meta API OK] Cuenta conectada: @${acct.username} (posts actuales: ${acct.media_count})`);
 
-  const queue = readJsonSafe(QUEUE_FILE, []);
-  const history = readJsonSafe(HISTORY_FILE, []);
-  if (automatic && alreadyPublishedSlot(history, slot, slotDate)) {
+  const queue = JSON.parse(fs.readFileSync(QUEUE_FILE, 'utf8'));
+  const history = JSON.parse(fs.readFileSync(HISTORY_FILE, 'utf8'));
+  const requestedId = process.env.REQUESTED_POST_ID?.trim() || '';
+  if (requestedId && (automatic || FORCE_GENERATE)) {
+    throw new Error('La publicación inmediata requiere un ID y una ejecución manual específica.');
+  }
+  if (!requestedId && automatic && alreadyPublishedSlot(history, slot, slotDate)) {
     console.log(`[TURNO YA ATENDIDO] ${slotDate} · ${slot}`);
     return;
   }
 
+  const publishedIds = new Set(history.filter((x) => x.externalMediaId).map((x) => x.id));
   let selectedItem = null;
-  let fromQueue = false;
-
-  if (!FORCE_GENERATE) {
-    const publishedIds = new Set(history.map((h) => h.id).filter(Boolean));
-    selectedItem =
-      queue.find((x) => x.status === 'pending' && !publishedIds.has(x.id) && x.preferredSlot === slot) ||
-      queue.find((x) => x.status === 'pending' && !publishedIds.has(x.id)) ||
-      null;
-    fromQueue = Boolean(selectedItem);
+  if (requestedId) {
+    selectedItem = queue.find((x) => x.id === requestedId);
+    if (publishedIds.has(requestedId) || selectedItem?.status === 'published') {
+      console.log(`[YA PUBLICADO] ${requestedId}`);
+      return;
+    }
+    if (!selectedItem || selectedItem.status !== 'pending') {
+      throw new Error(`La pieza solicitada no está disponible: ${requestedId}`);
+    }
+  } else if (!FORCE_GENERATE) {
+    const pending = queue.filter((x) => x.status === 'pending' && !x.immediateOnly && !publishedIds.has(x.id));
+    selectedItem = pending.find((x) => x.preferredSlot === slot) || pending[0] || null;
   }
 
+  const fromQueue = Boolean(selectedItem);
   if (!selectedItem) {
     console.log('[Modo Infinito 24/7] Generando pieza nueva automáticamente en el runner...');
     selectedItem = await generateAutonomousCloudPost(slot, history);
@@ -689,6 +698,7 @@ async function main() {
     selectedItem.publishedAt = nowIso;
     selectedItem.externalMediaId = res.publishedMediaId;
     selectedItem.permalink = res.permalink;
+    selectedItem.storyMediaId = res.storyMediaId;
     writeJson(QUEUE_FILE, queue);
   }
 
@@ -698,7 +708,7 @@ async function main() {
     title: selectedItem.title,
     author: selectedItem.author,
     kind: selectedItem.kind,
-    slot,
+    slot: requestedId ? 'immediate' : slot,
     slotDate,
     generatedInCloud: Boolean(selectedItem.generatedInCloud),
     externalMediaId: res.publishedMediaId,
