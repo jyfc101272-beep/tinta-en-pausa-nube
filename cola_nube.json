@@ -453,5 +453,27 @@
     "externalMediaId": null,
     "permalink": null,
     "addedAt": "2026-12-29T02:17:52.477Z"
+  },
+  {
+    "id": "deep-dfb07f53-c2dc-45dd-a413-e9ed292b6311-studio",
+    "localPostId": "deep-dfb07f53-c2dc-45dd-a413-e9ed292b6311",
+    "immediateOnly": true,
+    "title": "Epicteto — No exijas que los acontecimientos sucedan a tu…",
+    "author": "Epicteto",
+    "pillar": "a_pie_de_pagina",
+    "kind": "carousel",
+    "preferredSlot": "midday",
+    "caption": "Lo que casi nadie lee detrás de esta frase de Epicteto.\n\nEn este archivo de 6 páginas desmenuzamos a Epicteto («Manual») desde la corriente de estoicismo ético radical y su concepto clave: prohairesis (la esfera inviolable de la elección).\n\n«No exijas que los acontecimientos sucedan a tu gusto.»\n\nNota al margen: Leer despacio una sola idea hasta entender de dónde viene cambia más que acumular cien citas sueltas.\n\nPara seguir tirando del hilo: «Enquiridión (Manual)» — se lee en una tarde y se practica toda la vida.\n\nGuárdalo para releerlo en silencio o compártelo con alguien que disfrute pensar despacio.\n\nFuente · Epicteto, Manual · VIII · Traducción editorial de la edición citada · https://www.gutenberg.org/cache/epub/45109/pg45109.txt\n\n#epicteto #estoicismo #pensamiento #notasdelibros #culturaliteraria #pensardespacio #tintaenpausa",
+    "mediaUrls": [
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-epicteto-no-exi_my9mz8wu_s1_slide_01.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-epicteto-no-exi_my9mz8wu_s2_slide_02.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-epicteto-no-exi_my9mz8wu_s3_slide_03.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-epicteto-no-exi_my9mz8wu_s4_slide_04.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-epicteto-no-exi_my9mz8wu_s5_slide_05.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-epicteto-no-exi_my9mz8wu_s6_slide_06.jpg"
+    ],
+    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-epicteto-no-exi_my9mz8wu_story_historia_9x16.jpg",
+    "status": "pending",
+    "addedAt": "2026-12-30T04:30:11.290Z"
   }
 ]
