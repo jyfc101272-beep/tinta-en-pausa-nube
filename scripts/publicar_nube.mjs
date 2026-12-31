@@ -374,52 +374,99 @@ function buildEditorialSlideHtml({
  * right inside GitHub Actions so the account never runs out of content!
  */
 // Prompts for the verified corpus. Interpretation is always separate from the quotation.
-const readingPairs = [
- ['quietud','¿A qué lugar vuelves cuando necesitas silencio?'],
- ['dentro','¿De dónde nacen tus gestos más generosos?'],
- ['diez mil años','¿Qué pospones como si sobraran años?'],
- ['río','¿Qué instante se te fue mientras intentabas retenerlo?'],
- ['mientras','¿Qué gesto amable todavía está a tu alcance?'],
- ['instante','¿Cuánto puede durar un solo momento feliz?'],
- ['jóvenes','¿Qué esperabas que pasara en aquellas noches?'],
- ['ocho años','¿Cuándo deja una ciudad de ser extraña?'],
- ['opiniones','¿Qué historia añadiste a lo que ocurrió?'],
- ['exijas','¿Dónde termina tu deseo y empieza la exigencia?'],
- ['estorba','¿Qué necesitarías para poder elegir en un día difícil?'],
- ['silencio','¿Qué escucharías si dejaras un segundo más de silencio?'],
- ['a solas','¿Qué conservarías de ti sin público?'],
- ['mirará','¿En qué momento se da vuelta la mirada?'],
- ['por amor','¿Basta una buena intención para explicar un gesto?'],
- ['convertirse','¿En qué te pareces a lo que combates?'],
- ['permiso','¿De quién esperas la aprobación para empezar?'],
- ['explotan','¿Quién puede contar una experiencia compartida?'],
- ['deliberadamente','¿Qué elegiste hoy por voluntad propia?'],
- ['compañía','¿Cómo es una tarde en tu propia compañía?'],
- ['esté donde esté','¿Qué trabajo te deja a solas en medio del ruido?'],
- ['entre la gente','¿En qué lugar lleno de gente te sentiste invisible?'],
- ['a cambio','¿Cuánta vida entregarías por aquello que deseas?'],
- ['sueño','¿Qué queda cuando ya no puedes despertar?'],
- ['música','¿Qué reconoce el oído que la mirada pasa por alto?'],
- ['alimento','¿Cómo se llama el hambre de Gregorio?'],
- ['ocultar','¿Cambiaría el cuadro si desapareciera la firma?'],
- ['autobiografía','¿Qué dice de ti la última crítica que escribiste?'],
- ['eso es todo','¿En qué se reconoce una buena página?'],
- ['todo','¿Cómo dibujarías una emoción sin nombrarla?'],
- ['demostrar','¿Qué novela te dejó una duda para siempre?'],
- ['aburrimiento','¿Qué sucede después de alcanzar lo que querías?'],
- ['oscilación','¿Cómo se siente el vaivén entre el dolor y el aburrimiento?'],
- ['azar','¿Qué giro inesperado acabó pareciendo un camino?'],
- ['esperanza','¿Por qué a veces duele tener razón?'],
- ['sin ver','¿Qué tienes delante y apenas distingues?'],
- ['en ella','¿Qué objeto cotidiano sería imposible reemplazar?'],
- ['sobre la mar','¿Puede importar una huella que desaparece?'],
- ['una','¿Cómo se reconoce una voz entre tantos ecos?'],
- ['cristales','¿Qué sonido te devuelve a la infancia?'],
- ['Sancho','¿A quién le contarías qué significa ser libre?'],
- ['no quiero','¿Por qué empieza el relato con una omisión?'],
- ['alguna cosa','¿Qué salvarías de un mal libro?'],
- ['hasta este momento','¿Cuándo cambiaste de opinión sobre ti?'],
- ['enteramente','¿Cuánto podemos saber de una vida que aún no empieza?']
+const editorialFingerprints = [
+  "e2982067e4f9e9ea483373d2b12640a503f1a96aa806297cf143ccd0429876e3",
+  "67485b0cc695d605eab04abe68be40d538d8e95e35615d5b4d83d1456a366ff2",
+  "3f0cba1cfabe768452a94c45dd6c0ccb867491cd401d5a02ec5c276c7d79f7da",
+  "c7be23a8ef433383fc2822fde4dc1167f06954aec2f8eee66bab1fa324aa53d4",
+  "e08ad98b55a71181d52c4637894ef07b3115d3f5bada829ea0300ab60e15e304",
+  "7ef0f930f8b164939f5657f8b318a127b843d6e5febbb8274c929c57ed6a03ae",
+  "df41106ea06cd01d5ad8c17c10a6d3c7966983afe331dc42c356a5ba37d8f7f6",
+  "3aa7240f43c6ab0cc3364381c73d4384c8e0783d38623926f197b6b53744e7d3",
+  "5d8b9db732c2e8e49639642e06174daab61151f6b3149213a34d20ddedd25c37",
+  "02f74baa777dd83c1248dce8d4fe3035b5172b8ee447147389713a2c9ec07d18",
+  "969c0e69a998c6c6947d3dcabde5d09b8b7597ce0a55c3d607dd087c06d2de85",
+  "a519de54e9eb414d3848980214daf727e6da7a45db3c82015385d73065e33573",
+  "dec2a5a99bc65d068660c9646f290289ec2c0d70b32f0622bef81da348ce815c",
+  "8241384ffa8fac0f4a20ba290ad973efd6ea88383ecf77bde2ca94eb04e033c4",
+  "c6dfbfa6b075e69a9bb6edbb830348dedbab3e50e9bcb828407777cc6ed6ee97",
+  "4d04ca56f683e3816da228f2d409d66403f6b10b1a327ad68a3345e234d08b57",
+  "04fa252627d8f47fb1a006f3e1f15c0052f318d1529b9b7db52fedbcb7f96eb0",
+  "30581b26fd7b3b12245a9b0922422b5751fc48ec2c0f0b7edee8dd40532e32b7",
+  "77e93cd3f5faa641d9ff2479c1ca812c18bebafbbe6340a4b15d77cd54412e7d",
+  "2d3de0959d57d888b579a3a8f791df362481d5f043de55e4daee511294d2d24d",
+  "7cd68bd3c987115c9faf4746bc6428e8e4f818e9bca9f82083c9d50f6337b1b8",
+  "5a3dcb2fe844eb9fb99a56d20a074e0db4a94f3ebfe30bb7d9997ce2331173a6",
+  "e705cc37a033c6ebf5f87e9e6b073ac28c945daf53437b8d65a5911ffbdf4add",
+  "13cd9b42d9a622b201ab781a11da3903e66540894ab3f11e0f3db1b0583c5cb3",
+  "7c25382c96915bd021a4c4607cd440e7b613827dd821c8db4e46181a26fd3a49",
+  "c7fd3306a68ecab540f60e531f42a774691c61cad4e543baf840d241f007b915",
+  "1ac81f3e7c71aa43faa25ae1492e7467689a8d9bfbaa305fd208f570b4d383cc",
+  "05996b4429491d19b9b406e130c870d514e48be5b1c1ba264a13740fe77f77b4",
+  "011aeca1293ea08f6cb2d51a942ece64bc33becca5653e0244b90cfe4292617d",
+  "9e9c4295c22964dcacc654a37a743b766366eacdbb76ccfc731063fb4a72acbc",
+  "1fb9f0ccd0195f361e4cfe533292ac5e5be4461c788ca51d50320080bc00e4cb",
+  "d0f75ebf7bb38693fdbb2bfd669e31ccef61d270c08a8abf3b6e7c5fa679d515",
+  "239b6188b2252565dad0e433af7b4e68a2048523ca4841269d9d0303334954b8",
+  "befc6254541786b4d7881c9d2194fa3a7cb8244b6116fdafdd7372589471a33b",
+  "6d101a3d291cce80eff0ca90d9cf6c0572c39a105ee604ed0ea00c20bbad3ecd",
+  "e42035808e4cfc32ce1d03ee672ed89834be516a82217b1b3f6f1794d26fd0cc",
+  "d9c387ebc87b2b50571842716504feb9bcd57227456699e9c3783099b4d71ce4",
+  "e40360002315b9c463772a8cbbad892a108e7800a1f469bf76e75e3b37964572",
+  "c1cb6a515ba09ff839697da148a2d8b9e832ffa278a88f5a8815a97e3a700738",
+  "e85b54b52069de5ca7606b56a3b04fe8b83e335a96ce53567b3d2d917a69dc74",
+  "9463214db590b360376e37ecf88041b6c78d5a404034a91e2674a55ed6ac6608",
+  "23ea16382a13762586c1e80cb13ea1b6321ac6a0464975824faa344e0a754fe8",
+  "4969e93cfce38f3d573254fd47b1526820f4efa3b02eeeb6f0dea18e281ddcce",
+  "7f1f380964f647f6d05f5b8801c56dfac1a18eabdbccd36622dcd33d8f58f573",
+  "383e9093fd5655ac5aaf2c9fc4b4a398056222d8863cb96eace7be299c5a7623"
+];
+const editorialReadings = [
+  ["Un refugio sin distancia", "El verbo «retirarse» suele pedir un lugar. Aquí el lugar cabe dentro de quien lee.", "Entre el ruido de fuera y la primera respuesta puede abrirse un instante de quietud.", "El teléfono vuelve a vibrar. Antes de mirar la pantalla, deja que termine la frase que estabas leyendo.", "¿Dónde encuentras un minuto para ti?"],
+  ["¿Dónde empieza el bien?", "«Dentro» aparece dos veces. Al repetir la dirección, la frase nos hace detener el paso.", "Una fuente vuelve a dar agua. La imagen invita a pensar en el bien como una práctica que se renueva.", "Hoy puedes devolver algo prestado o cumplir una promesa pequeña que nadie te ha recordado.", "¿Qué gesto depende hoy de ti?"],
+  ["La trampa de los diez mil años", "La cifra exagerada vuelve visible una costumbre discreta. Aplazamos como si el tiempo fuera inagotable.", "Una vida entera puede esconderse en las palabras «la semana que viene».", "Piensa en esa llamada que llevas meses dejando para un día tranquilo. Imagina cómo empezaría.", "¿Qué merece dejar de esperar?"],
+  ["¿Se puede guardar un río?", "Aquí el agua son los acontecimientos. Lo que sucede va dando forma al tiempo mientras se aleja.", "La corriente sugiere una paradoja. Apenas nombramos el presente, ya estamos hablando de algo que pasó.", "Recuerda un viaje por el sonido de una estación, la luz en el cristal o el olor del café.", "¿Qué instante sigue corriendo dentro de ti?"],
+  ["El plazo de la bondad", "La palabra «mientras» se repite. Cada repetición acerca el consejo a este preciso momento.", "La bondad queda ligada a lo que todavía podemos hacer. Su oportunidad también caduca.", "Hay un lugar libre en la mesa. Puedes acercar la silla antes de que alguien tenga que pedirla.", "¿Qué cabe hacer mientras aún es posible?"],
+  ["¿Cuánto dura la felicidad?", "«Instante» y «vida» quedan a los extremos de una misma pregunta. El narrador intenta pesarlos en la misma balanza.", "El recuerdo alarga lo que el reloj apenas pudo contar. También hace más visible la ausencia.", "Una canción de tres minutos puede devolverte una tarde completa, incluso la luz que había en el cuarto.", "¿Qué instante te ha durado años?"],
+  ["¿Envejece también la noche?", "La noche empieza siendo maravillosa y acaba fechada por la edad de quien la mira.", "Tal vez lo que cambia con los años sea la facilidad para imaginar que cualquier cosa está a punto de ocurrir.", "Vuelve mentalmente a una calle que recorrías de joven. Pon en ella a la persona que eres ahora.", "¿Qué verías hoy en aquella calle?"],
+  ["Ocho años entre desconocidos", "El narrador cuenta los años con precisión. Al contar sus vínculos, apenas encuentra a quién nombrar.", "Se puede conocer cada esquina de una ciudad y seguir esperando a alguien que nos reconozca en ella.", "La misma persona abre la tienda cada mañana. Llevas años saludándola sin saber su nombre.", "¿Cuándo empezó tu ciudad a sentirse como casa?"],
+  ["El silencio después del mensaje", "Entre lo que ocurre y lo que sentimos, Epicteto sitúa una opinión. A veces aparece tan rápido que pasa inadvertida.", "Separar el hecho de nuestra lectura deja espacio para más de una explicación. La inquietud sigue mereciendo atención.", "Escribe «todavía no responde». Debajo anota lo que imaginaste al mirar el teléfono. Observa la distancia entre ambas frases.", "¿Qué parte de tu historia sigue abierta?"],
+  ["Cuando el día cambia de planes", "La palabra más exigente es «exijas». ¿En qué momento un deseo empieza a parecernos un derecho sobre el futuro?", "Aceptar que un plan cambió puede devolvernos el margen para elegir el paso siguiente.", "El tren se acaba de ir. En el andén quedan una llamada pendiente y veinte minutos que nadie había previsto.", "¿Qué harías con ese tiempo inesperado?"],
+  ["El límite de la voluntad", "Epicteto distingue el cuerpo de la voluntad. La distinción plantea una pregunta difícil sobre el margen de elección.", "La enfermedad también puede agotar las fuerzas para decidir. Leer con cuidado implica reconocer esos límites sin culpar a quien sufre.", "A veces la decisión más propia de un día difícil consiste en pedir compañía o aceptar descanso.", "¿Qué ayuda te daría más libertad para elegir?"],
+  ["El turno de callar", "Entre guardar silencio y decir lo necesario hay una tarea que la frase deja implícita. Escuchar.", "En una conversación, el espacio que dejamos libre puede cambiar lo que la otra persona se atreve a decir.", "La próxima vez que alguien haga una pausa, espera un momento antes de completar su frase.", "¿Qué oíste cuando dejaste de preparar tu respuesta?"],
+  ["¿Quién eres sin testigos?", "«A solas» y «en compañía» forman una pequeña prueba para el carácter que elegimos.", "Conservar una conducta cuesta más cuando desaparece la mirada que solía premiarla.", "Encuentras una cartera en un pasillo vacío. Por un instante, tú eres la única persona que sabe que está ahí.", "¿Qué haces igual aunque nadie lo vea?"],
+  ["Cuando el abismo te mira", "La frase empieza contigo mirando. A mitad de camino, el abismo toma tu lugar y tú pasas a ser observado.", "La inversión vuelve inquietante una posibilidad. Aquello a lo que prestamos atención también educa nuestra mirada.", "Después de una hora leyendo discusiones, fíjate en el tono con que contestas el primer mensaje amable.", "¿Qué te está enseñando a mirar lo que miras?"],
+  ["¿El amor lo justifica todo?", "La expresión «más allá» incomoda porque aparta por un instante las etiquetas con que solemos juzgar los actos.", "Hay una distancia entre entender el impulso de una persona y aceptar lo que hizo. La frase nos deja dentro de esa tensión.", "Piensa en una decisión tomada por cariño que otra persona vivió como una imposición.", "¿Quién pudo elegir en esa escena?"],
+  ["El parecido que da miedo", "La advertencia recae sobre quien combate. El peligro también puede crecer del lado que creemos defender.", "Un método repetido acaba dejando costumbre. La pregunta incómoda es qué aprendemos a hacer mientras luchamos.", "Al responder a una burla, descubres que ya tienes preparada otra más cruel. Todavía puedes borrar la frase.", "¿Qué límite conservarías incluso al ganar?"],
+  ["El talento pide permiso", "De pronto aparece «vuestro». La frase gira hacia quienes se sienten con derecho a reconocer el talento ajeno.", "La ironía apunta al poder de un público que puede tardar años en conceder permiso para algo que ya existe.", "Un dibujo espera en un cajón. Su autora lleva tiempo diciendo que enseñará su obra cuando se sienta preparada.", "¿A quién sigues pidiendo permiso?"],
+  ["¿De quién es lo que escribes?", "El último verbo, «explotan», cambia la luz del pasaje. Una experiencia se vuelve materia de trabajo.", "Escribir transforma lo vivido. El problema se complica cuando en ese recuerdo también vive alguien más.", "Un cuento nace de una conversación privada. Cambias el nombre y descubres que la voz todavía es reconocible.", "¿Qué guardarías fuera del relato?"],
+  ["El bosque era una pregunta", "«Deliberadamente» es la palabra más larga de la frase. También es la que explica el viaje entero.", "El bosque ofrece una distancia desde la cual examinar una rutina que, vista de cerca, parece inevitable.", "Mira la primera hora de tu día como si perteneciera a otra persona. ¿Qué decisiones reconoces en ella?", "¿Qué elegirías hacer mañana al despertar?"],
+  ["La compañía de estar a solas", "Thoreau convierte la soledad en alguien con quien pasar la tarde. La frase tiene el tono de una presentación.", "Estar a solas por elección puede hacer audibles pensamientos que en compañía apenas alcanzan a empezar.", "Una mesa junto a la ventana. Un café. El teléfono dentro de la bolsa. Mira qué aparece antes de buscar distracción.", "¿En qué momento disfrutas tu propia compañía?"],
+  ["La soledad en una mesa llena", "La frase termina quitando importancia al lugar. Pensar puede abrir un cuarto privado en mitad del gentío.", "Hay un momento del trabajo que cada persona atraviesa por su cuenta, aun cuando muchas manos colaboren.", "En una biblioteca compartida, cada lector se encuentra a solas con una página distinta.", "¿En qué tarea desaparece el ruido del mundo?"],
+  ["La soledad de una fiesta", "El cuarto y la multitud intercambian papeles. El lugar más lleno puede ser el que más nos aísle.", "La palabra «más» invita a medir la distancia por la posibilidad de hablar con franqueza.", "En una mesa para doce, alguien pregunta cómo estás. Apenas empiezas a responder cuando cambia el tema.", "¿Con quién puedes terminar la respuesta?"],
+  ["¿Cuántas horas cuesta eso?", "Thoreau elige una moneda incómoda para calcular el precio de las cosas. La llama vida.", "Además del tiempo que cuesta conseguir algo, está el que dedicaremos a cuidarlo, guardarlo y repararlo.", "Piensa en tu última compra importante. Al lado del precio escribe las tardes que te pidió después.", "¿Qué volverías a comprar con tus horas?"],
+  ["La salida que Kafka cierra", "Cuatro palabras bastan para cerrar la salida más cómoda del relato. Gregorio ya está despierto.", "Una vez descartado el sueño, toca averiguar cómo transcurre una mañana ordinaria dentro de lo imposible.", "Imagina la escena desde el pasillo. Alguien llama a la puerta porque, como todos los días, se hace tarde.", "¿Qué da más miedo, la transformación o la rutina que continúa?"],
+  ["La música detrás de la puerta", "Una pregunta interrumpe la certeza de que sabemos qué es Gregorio. Basta con que suene el violín.", "Quienes pueden verlo se apartan de él. Quien parece irreconocible todavía puede conmoverse al escuchar.", "Imagina la misma habitación con los ojos cerrados. Intenta reconocer a cada personaje por lo que escucha.", "¿Qué parte de alguien se nos escapa al mirarlo?"],
+  ["Un hambre sin nombre", "«Alimento» nos lleva al cuerpo. «Desconocido» impide que resolvamos el hambre pensando solo en comida.", "La música abre para Gregorio un camino hacia algo que desea antes de poder nombrarlo.", "Hay canciones que dejan una sensación extraña al terminar. Durante unos segundos cuesta volver a la habitación.", "¿Qué te dio una canción que nunca supiste pedir?"],
+  ["Borrar la firma del cuadro", "Dos verbos empujan en direcciones opuestas. Revelar la obra y ocultar a quien la hizo.", "La paradoja se vuelve más clara al imaginar cuánto cambia nuestra mirada cuando reconocemos una firma.", "Abre un libro por una página al azar. Lee un párrafo antes de mirar el nombre en la cubierta.", "¿Qué viste antes de saber de quién era?"],
+  ["Tu reseña también te retrata", "Wilde reúne la crítica más alta y la más baja en un mismo género inesperado. La autobiografía.", "Al elegir qué señalamos de una obra, dejamos pistas de aquello a lo que somos especialmente sensibles.", "Dos personas salen de la misma película. Una recuerda el final. La otra, una silla vacía junto a la puerta.", "¿Qué detalle de tu libro favorito habla de ti?"],
+  ["Dos palabras para juzgar un libro", "«Eso es todo» intenta cerrar una discusión que acaba de abrirse. Falta decidir qué significa escribir bien.", "La provocación desplaza la atención hacia la hechura de una frase, su ritmo y la precisión de cada palabra.", "Toma una página que te guste y cambia un solo verbo. Lee las dos versiones en voz alta.", "¿En qué palabra se sostenía la página?"],
+  ["¿Qué cabe en una obra?", "La última palabra abre el horizonte de la primera. Al artista se le atribuye un territorio tan grande como «todo».", "Representar una emoción difícil exige encontrarle una forma. A veces esa forma ocupa apenas un gesto.", "Intenta contar una despedida sin nombrar la tristeza. Empieza por lo que hacen las manos.", "¿Qué gesto contarías primero?"],
+  ["Una novela sin veredicto", "«Demostrar» pertenece al vocabulario de la prueba. Su aparición en un prefacio sobre arte resulta deliberadamente extraña.", "Una novela puede dejar que dos voces incompatibles sigan hablando mucho después de la última página.", "Recuerda un personaje con quien estabas en desacuerdo y al que acabaste escuchando con atención.", "¿Qué pregunta te dejó abierta ese personaje?"],
+  ["Después de conseguirlo, ¿qué?", "Dolor y aburrimiento parecen enemigos muy distintos. Al ponerlos juntos, la frase dibuja dos extremos.", "Desear algo puede doler. Cuando el deseo se cumple, a veces queda libre el lugar que ocupaba la espera.", "Llega el primer domingo después de terminar un proyecto de meses. Ya nadie te pide nada. Son las diez.", "¿Con qué llenarías esa mañana libre?"],
+  ["El vaivén del deseo", "«Ambos» recoge los extremos del pasaje, el dolor y el aburrimiento. Entre ellos, la vida oscila.", "Una oscilación vuelve sobre sus pasos. La imagen invita a reconocer un movimiento que quizá ya hemos vivido.", "Antes de recibir una noticia, miras la pantalla cada minuto. Después de recibirla, vuelves a mirar por costumbre.", "¿En qué momento vuelve a empezar la espera?"],
+  ["¿Era un camino o fue azar?", "Un surco es una marca visible. Llamarlo camino añade la idea de que llevaba a alguna parte.", "Al mirar atrás, podemos encontrar un rumbo incluso donde hubo encuentros fortuitos y decisiones tomadas a tientas.", "Piensa en una amistad que empezó porque un día elegiste otra mesa, otra fila o una calle distinta.", "¿Qué casualidad terminó pareciendo un destino?"],
+  ["El día que tu sospecha acierta", "La paradoja duele. Quien confirma nuestra desconfianza también se lleva una esperanza que aún conservábamos.", "Una parte de nosotros quería equivocarse. Por eso tener razón puede sentirse como una pérdida.", "Recuerda la última vez que alguien te decepcionó. Intenta nombrar lo que todavía esperabas de esa persona.", "¿Qué habrías preferido descubrir?"],
+  ["Todo lo que miramos sin ver", "Los ojos se abren a la luz y acaban cansados. Entre ambos momentos, el verso separa mirar de ver.", "La repetición de una imagen puede volverla casi invisible. A veces conocemos de memoria el camino y olvidamos observarlo.", "Mañana busca un detalle de la puerta por la que pasas cada día. Quizá una grieta, una inicial o una capa vieja de pintura.", "¿Qué había estado ahí todo este tiempo?"],
+  ["La copa que nadie reemplaza", "El poema empieza con una idea enorme sobre la pérdida. Para discutirla le basta una copa de cristal.", "Otra copa serviría para beber. La expresión «en ella» retiene algo singular que ninguna sustitución alcanza.", "Piensa en una taza desportillada que sigues usando aunque haya otras seis en la alacena.", "¿De quién te acuerdas al sostenerla?"],
+  ["Un camino sobre el agua", "La repetición de «pasar» nos hace avanzar por el verso hasta un lugar donde las huellas se borran.", "Sobre el mar, un camino dura lo que dura el movimiento que lo traza. También ese camino fue real.", "Mira la estela de un barco. Durante unos segundos se ve con claridad por dónde pasó. Luego el agua vuelve a cerrarse.", "¿Qué huella valió la pena aunque se borrara?"],
+  ["Entre tantas voces, una", "El poema se detiene para distinguir. Antes de escuchar una voz, hace falta reconocer cuántas veces vuelve su eco.", "La última palabra, «una», ocupa muy poco espacio y concentra toda la atención del verso.", "Piensa en una opinión que has repetido muchas veces. Intenta recordar de quién la escuchaste primero.", "¿Qué dirías con tus propias palabras?"],
+  ["La lluvia al otro lado del aula", "El verso deja la acción suspendida. Basta el sonido repetido de la lluvia para devolvernos a una habitación.", "La monotonía tiene ritmo. Al leer despacio, las sílabas parecen marcar la espera detrás de los cristales.", "Cierra los ojos un momento y recuerda el sonido más persistente de tu escuela.", "¿A qué lugar te devuelve ese ruido?"],
+  ["La libertad dicha entre amigos", "En mitad de una idea solemne aparece un nombre, Sancho. La frase tiene delante a alguien que escucha.", "La palabra «don» presenta la libertad como algo recibido. También deja abierta la cuestión de cómo cuidarla.", "Imagina que tienes que explicar la libertad a un amigo usando una sola escena de tu vida.", "¿Qué día elegirías contarle?"],
+  ["El lugar que prefiero callar", "El narrador podría empezar dando un nombre. En cambio nos confía su decisión de guardárselo.", "«No quiero» vuelve visible a quien cuenta la historia. Desde la primera línea sabemos que elegirá qué decir y qué omitir.", "Empieza una historia tuya con el nombre de una calle. Después vuelve a escribirla ocultándolo.", "¿Qué despierta en ti el nombre que falta?"],
+  ["La página que salva un libro", "La expresión «alguna cosa» deja el listón muy bajo y, al mismo tiempo, exige atención al lector.", "Encontrar un acierto en una obra que nos disgusta requiere suspender por un instante el juicio sobre el conjunto.", "Vuelve a un libro que abandonaste. Busca una imagen, una pregunta o una frase que merezca quedarse.", "¿Qué rescatarías de un libro que no recomendarías?"],
+  ["Cuando cambia la idea que tienes de ti", "«Hasta este momento» dibuja una frontera. Elizabeth vuelve a mirar su propio juicio al releer una carta.", "Descubrir que interpretamos mal a alguien también puede desordenar la imagen que teníamos de nuestra lucidez.", "Piensa en una primera impresión que tuviste que corregir. Recuerda el detalle que al principio dejaste de lado.", "¿Qué aprendiste de ti al cambiar de opinión?"],
+  ["¿Cuánto azar cabe en un matrimonio?", "La palabra «enteramente» lleva la idea al extremo. Es Charlotte quien habla en la novela. Conviene escuchar la voz del personaje.", "La frase obliga a pensar cuánto puede saberse de una vida compartida antes de empezar a vivirla.", "Dos personas hacen planes para los siguientes diez años. Ninguna sabe todavía cómo será un martes cualquiera en la misma casa.", "¿Qué solo se conoce con el tiempo?"]
 ];
 function chooseReading(quotes,history,queue){
   const rows=history.filter(x=>x.externalMediaId).sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt));
@@ -433,23 +480,44 @@ function chooseReading(quotes,history,queue){
     return 0;
   })[0];
 }
-function readingPlan(quote,rotation){
- const pair=readingPairs[quote.id-1];
- if(!pair||!quote.text.toLocaleLowerCase('es').includes(pair[0].toLocaleLowerCase('es')))throw Error('La lectura no corresponde a la cita.');
- const [word,question]=pair;
- const attention=[
-  'Vuelve a leer la frase y haz una pausa justo antes de «'+word+'». ¿Qué esperabas encontrar en su lugar?',
-  'Prueba a cambiar «'+word+'» por una expresión tuya. Escucha cómo se modifica el tono de la frase.',
-  'Copia la frase y subraya «'+word+'». Léela después en voz alta, como si se la dijeras a alguien concreto.'
- ];
- const close=[
-  'Piensa en una escena de esta semana que te haya devuelto a esa pregunta. ¿Quién estaba allí?',
-  '¿Recuerdas una ocasión en la que habrías respondido de otra manera? Anota qué cambió desde entonces.',
-  'Imagina que dos amigos leen la misma página y llegan a conclusiones distintas. ¿Qué le preguntarías a cada uno?'
- ];
- return {question,word,attention:attention[rotation%3],close:close[(rotation+1)%3]};
+function readingPlan(quote){
+  const row=editorialReadings[quote.id-1];
+  const signature=createHash('sha256').update(JSON.stringify([quote.text,quote.author,quote.work,quote.ref])).digest('hex');
+  if(editorialFingerprints[quote.id-1]!==signature)throw Error('La lectura corresponde a otra edición de la cita.');
+  if(!row||row.length!==5||row.some(text=>!text.trim())||new Set(row).size!==row.length) {
+    throw Error('La cita necesita una lectura editorial completa.');
+  }
+  const [title, detail, interpretation, scene, question]=row;
+  return {title,detail,interpretation,scene,question};
 }
 
+async function settleEditorialPage(page) {
+  const fits=await page.evaluate(async () => {
+    await document.fonts.ready;
+    const box=document.querySelector('.frame');
+    const head=document.querySelector('.top');
+    const center=document.querySelector('.center');
+    const foot=document.querySelector('.bottom');
+    if(!box||!head||!center||!foot)return false;
+    for(const size of [1,.95,.90,.85,.80,.75]) {
+      center.querySelectorAll('.heading,.body').forEach(node=>{
+        node.dataset.baseSize ||= getComputedStyle(node).fontSize;
+        node.style.fontSize=parseFloat(node.dataset.baseSize)*size+'px';
+      });
+      const frame=box.getBoundingClientRect();
+      const top=head.getBoundingClientRect().bottom;
+      const bottom=foot.getBoundingClientRect().top;
+      const parts=[...center.children];
+      if(parts.every(part=>{
+        const r=part.getBoundingClientRect();
+        return r.top>=top+12&&r.bottom<=bottom-12&&r.left>=frame.left&&r.right<=frame.right
+          &&part.scrollWidth<=part.clientWidth+2;
+      }))return true;
+    }
+    return false;
+  });
+  if(!fits)throw Error('El contenido rebasa el espacio de lectura. Se descartó esta exportación.');
+}
 
 async function generateAutonomousCloudPost(slot, history, queue) {
   const quotes = readJsonSafe(QUOTES_FILE, []);
@@ -465,7 +533,7 @@ async function generateAutonomousCloudPost(slot, history, queue) {
 
   const quote = chooseReading(quotes,history,queue);
   const rotation = history.filter(h=>h.generatedInCloud&&h.externalMediaId).length;
-  const reading = readingPlan(quote,rotation);
+  const reading = readingPlan(quote);
   const quoteWork = `${quote.work} · ${quote.ref}`;
   const sourceLine = `Fuente · ${quote.author}, ${quoteWork} · ${quote.translation} · ${quote.source}`;
 
@@ -504,7 +572,7 @@ async function generateAutonomousCloudPost(slot, history, queue) {
         }),
         { waitUntil: 'networkidle' },
       );
-      await page.evaluate(() => document.fonts.ready);
+      await settleEditorialPage(page);
       await page.screenshot({ path: framePng, type: 'png' });
       await page.close();
 
@@ -534,13 +602,14 @@ async function generateAutonomousCloudPost(slot, history, queue) {
     } else {
       // 6-Slide Deep Philosophical Carousel (4:5 — 1080x1350 JPEG)
       const slides = [
-        {eyebrow:'UNA PREGUNTA · '+quote.author,heading:reading.question,body:'',author:quote.author,work:quoteWork},
-        {eyebrow:'EL PASAJE',heading:'',body:'«'+quote.text+'»',author:quote.author,work:quoteWork},
-        {eyebrow:'LECTURA EN VOZ ALTA',heading:'«'+reading.word+'»',body:reading.attention},
-        {eyebrow:'AL MARGEN',heading:'',body:reading.close},
-        {eyebrow:'TU TURNO',heading:'',body:reading.question+'\n\nIntenta responder en dos líneas. Empieza por un recuerdo.'},
-        {eyebrow:'VOLVER AL TEXTO',heading:quote.work,body:'Busca el pasaje en '+quote.ref+'. Lee la página completa y elige una segunda frase para acompañarlo.',author:quote.author,work:quote.translation}
+        {eyebrow:'A PIE DE PÁGINA',heading:reading.title,body:'',author:quote.author,work:quoteWork},
+        {eyebrow:'EL PASAJE',body:'«'+quote.text+'»',author:quote.author,work:quoteWork},
+        {eyebrow:'DENTRO DEL PASAJE',body:reading.detail},
+        {eyebrow:'UNA LECTURA POSIBLE',body:reading.interpretation},
+        {eyebrow:'UNA ESCENA PARA PENSARLO',body:reading.scene},
+        {eyebrow:'AL MARGEN',body:reading.question,author:quote.author,work:quoteWork},
       ];
+
       const page = await browser.newPage({ viewport: { width: 1080, height: 1350 } });
       for (let i = 0; i < slides.length; i++) {
         const s = slides[i];
@@ -560,7 +629,7 @@ async function generateAutonomousCloudPost(slot, history, queue) {
           }),
           { waitUntil: 'networkidle' },
         );
-        await page.evaluate(() => document.fonts.ready);
+        await settleEditorialPage(page);
         const outJpg = path.join(tmpDir, `auto_s${i + 1}_${stamp}.jpg`);
         await page.screenshot({ path: outJpg, type: 'jpeg', quality: 92 });
         localMediaFiles.push({ path: outJpg, mime: 'image/jpeg', name: `auto_${stamp}_s${i + 1}.jpg` });
@@ -586,7 +655,7 @@ async function generateAutonomousCloudPost(slot, history, queue) {
       }),
       { waitUntil: 'networkidle' },
     );
-    await storyPage.evaluate(() => document.fonts.ready);
+    await settleEditorialPage(storyPage);
     localStoryFile = path.join(tmpDir, `auto_story_${stamp}.jpg`);
     await storyPage.screenshot({ path: localStoryFile, type: 'jpeg', quality: 90 });
     await storyPage.close();
@@ -616,11 +685,11 @@ async function generateAutonomousCloudPost(slot, history, queue) {
     }
   }
 
-  const caption = [reading.question,'«'+quote.text+'»',quote.author+' · '+quoteWork,reading.attention,sourceLine,'#literatura #lecturas #tintaenpausa'].join('\n\n');
+  const caption = [reading.title,'«'+quote.text+'»',quote.author+' · '+quoteWork,reading.interpretation,reading.question,sourceLine,'#literatura #lecturas #tintaenpausa'].join('\n\n');
   return {
     id: `auto-${stamp}`,
     quoteId: `codex:${quote.id}`,
-    title: `${quote.author} — ${makeReel ? 'Reel Pausa Nocturna' : 'Carrusel Filosófico (6 slides)'}`,
+    title: quote.author+' · '+reading.title,
     author: quote.author,
     pillar: makeReel ? 'pausa_nocturna' : 'a_pie_de_pagina',
     kind: makeReel ? 'reel' : 'carousel',
@@ -763,7 +832,14 @@ async function main() {
   }
 
   validateItem(selectedItem);
-  if (fromQueue && !DRY_RUN) await verifyRecentFeed(selectedItem, standby);
+  if (fromQueue && !DRY_RUN) {
+    await verifyRecentFeed(selectedItem, standby);
+    const urls=[...selectedItem.mediaUrls, ...(selectedItem.storyUrl?[selectedItem.storyUrl]:[])];
+    const files=await Promise.all(urls.map(url=>readWithBackoff(url,{method:'HEAD',redirect:'follow'})));
+    if(files.some(result=>!result.ok || result.headers.get('Content-Length')==='0')) {
+      throw Error('Falta un archivo de la pieza. Se conserva en la cola.');
+    }
+  }
   if (DRY_RUN) {
     // Verify all remote HTTPS Release URLs return 200 OK
     for (const u of selectedItem.mediaUrls) {
