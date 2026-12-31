@@ -8,6 +8,7 @@
  */
 
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -20,7 +21,6 @@ const ROOT = process.cwd();
 const QUEUE_FILE = path.join(ROOT, 'cola_nube.json');
 const HISTORY_FILE = path.join(ROOT, 'historial_publicados.json');
 const QUOTES_FILE = path.join(ROOT, 'data/codex-corpus.json');
-const DOSSIERS_FILE = path.join(ROOT, 'data/dossiers_filosoficos.json');
 
 const META_TOKEN = (process.env.META_ACCESS_TOKEN || '').trim();
 const IG_ID = (process.env.INSTAGRAM_BUSINESS_ACCOUNT_ID || '').trim();
@@ -46,7 +46,8 @@ function readJsonSafe(filePath, fallback) {
 }
 
 function writeJson(filePath, value) {
-  fs.writeFileSync(filePath, JSON.stringify(value, null, 2) + '\n', 'utf8');
+  fs.writeFileSync(filePath + '.tmp', JSON.stringify(value, null, 2) + '\n', 'utf8');
+  fs.renameSync(filePath + '.tmp', filePath);
 }
 
 const PUBLISH_TIME_ZONE = 'America/Mexico_City';
@@ -112,14 +113,6 @@ function formatEditorialItalics(text = '') {
   return escapeHtml(text).replace(/\*([^*]+)\*/g, '<em>$1</em>');
 }
 
-function normalizeKey(str = '') {
-  return String(str)
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
-}
-
 function resolveChromeExecutable() {
   const candidates = [
     process.env.CHROME_EXECUTABLE_PATH,
@@ -135,13 +128,77 @@ function resolveChromeExecutable() {
   throw new Error('No se encontró ejecutable de Google Chrome/Chromium en el runner.');
 }
 
+// A standby run represents exactly one late, already scheduled, queued item.
+// The original cron and the standby share the workflow's concurrency group.
+const STANDBY_PREFIX = 'turno-v1:';
+function slotStart(date, slot) {
+  return Date.parse(date + 'T00:00:00-06:00') + SLOT_MINUTE[slot] * 60000;
+}
+function standbyRequest(id, event, slot, now) {
+  if (!id.startsWith(STANDBY_PREFIX)) return null;
+  const match = /^turno-v1:(\d{4}-\d{2}-\d{2}):(morning|midday|night):([\w-]{1,160}):([a-f0-9]{64})$/.exec(id);
+  if (!match || event !== 'workflow_dispatch' || match[2] !== slot || FORCE_GENERATE) throw Error('Respaldo inválido.');
+  const [, date, , expected, digest] = match;
+  const age = now - slotStart(date, slot);
+  if (date !== mexicoClock(new Date(now))[0] || !Number.isFinite(age) || age < 15 * 60000 || age > 110 * 60000) {
+    throw Error('El respaldo está fuera de la ventana del turno.');
+  }
+  return { date, expected, digest };
+}
+function selectPending(queue, history, slot, standby) {
+  const published = new Set(history.filter(h => h.externalMediaId).map(h => h.id));
+  const pool = queue.filter(p => p.status === 'pending' && !p.externalMediaId && !p.immediateOnly && !published.has(p.id));
+  const item = pool.find(p => p.preferredSlot === slot) || pool[0] || null;
+  if (standby && (!item || item.id !== standby.expected || item.preferredSlot !== slot ||
+      createHash('sha256').update(JSON.stringify(item)).digest('hex') !== standby.digest)) {
+    throw Error('La pieza del turno cambió. Se cancela el respaldo.');
+  }
+  return item;
+}
+const comparable = value => String(value || '').normalize('NFC').replace(/\s+/g,' ').trim();
+async function verifyRecentFeed(item, standby) {
+  if (!comparable(item.caption)) throw Error('La pieza no tiene texto para identificarla.');
+  const feed = await graphGet(IG_ID + '/media', { fields:'id,caption,permalink,timestamp',limit:'24' });
+  if (!Array.isArray(feed.data)) throw Error('No se pudo comprobar el historial de Instagram.');
+  if (feed.data.some(m => comparable(m.caption) === comparable(item.caption) &&
+    (!Number.isFinite(Date.parse(m.timestamp)) || Date.now()-Date.parse(m.timestamp) < 48*3600000))) {
+    throw Error('Instagram ya muestra esta pieza. Revisa los comprobantes antes de otro envío.');
+  }
+  if (standby && feed.data.some(m => !Number.isFinite(Date.parse(m.timestamp)) || Date.now()-Date.parse(m.timestamp)<45*60000)) {
+    throw Error('Hay otra publicación reciente. Se omite el respaldo.');
+  }
+}
+function validateItem(item) {
+  if (!Array.isArray(item.mediaUrls) || !item.mediaUrls.length || !['single','carousel','reel'].includes(item.kind))
+    throw Error('La pieza no tiene un formato válido.');
+  if (item.kind==='carousel' ? item.mediaUrls.length<2 || item.mediaUrls.length>10 : item.mediaUrls.length!==1)
+    throw Error('Cantidad de imágenes inesperada.');
+  if (new Set(item.mediaUrls).size!==item.mediaUrls.length) throw Error('Hay imágenes repetidas en el carrusel.');
+  if ([...String(item.caption||'')].length>2200) throw Error('El texto de publicación supera el límite.');
+  for (const url of [...item.mediaUrls, ...(item.storyUrl?[item.storyUrl]:[])]) {
+    if (DRY_RUN && item.generatedInCloud && url.startsWith('file://')) continue;
+    if (!url.startsWith('https://github.com/'+GITHUB_REPO+'/releases/download/'+RELEASE_TAG+'/')) throw Error('Archivo ajeno a la biblioteca.');
+  }
+}
+async function readWithBackoff(url, options={}) {
+  for(let n=0;n<3;n++){
+    try{
+      const result=await fetch(url,{...options,signal:AbortSignal.timeout(12000)});
+      if(n===2||![408,429,500,502,503,504].includes(result.status))return result;
+      await result.body?.cancel();
+    }catch{if(n===2)throw Error('Lectura remota sin respuesta.');}
+    await sleep(750*2**n);
+  }
+}
+
+
 async function graphPost(endpoint, params) {
   const body = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
     if (v !== undefined && v !== null && v !== '') body.set(k, String(v));
   }
   body.set('access_token', META_TOKEN);
-  const res = await fetch(`${GRAPH_BASE}/${endpoint}`, { method: 'POST', body });
+  const res = await fetch(`${GRAPH_BASE}/${endpoint}`, { method: 'POST', body, signal:AbortSignal.timeout(45000) });
   const data = await res.json();
   if (!res.ok || data.error) {
     throw new Error(`Meta Graph POST /${endpoint} error (${res.status}): ${JSON.stringify(data.error || data)}`);
@@ -150,8 +207,8 @@ async function graphPost(endpoint, params) {
 }
 
 async function graphGet(endpoint, query = {}) {
-  const qs = new URLSearchParams({ ...query, access_token: META_TOKEN });
-  const res = await fetch(`${GRAPH_BASE}/${endpoint}?${qs.toString()}`);
+  const qs = new URLSearchParams(query);
+  const res = await readWithBackoff(GRAPH_BASE + '/' + endpoint + '?' + qs.toString(), {headers:{Authorization:'Bearer '+META_TOKEN},redirect:'error'});
   const data = await res.json();
   if (!res.ok || data.error) {
     throw new Error(`Meta Graph GET /${endpoint} error (${res.status}): ${JSON.stringify(data.error || data)}`);
@@ -163,7 +220,7 @@ async function waitForContainerReady(containerId, maxWaitMs = 150000) {
   const start = Date.now();
   while (Date.now() - start < maxWaitMs) {
     const st = await graphGet(containerId, { fields: 'status_code,status' });
-    const code = st.status_code || 'FINISHED';
+    const code = st.status_code;
     if (code === 'FINISHED' || code === 'PUBLISHED') return;
     if (code === 'ERROR' || code === 'EXPIRED') {
       throw new Error(`Contenedor ${containerId} falló con estado ${code}: ${st.status || ''}`);
@@ -222,12 +279,12 @@ function buildEditorialSlideHtml({
   totalSlides,
   isStory,
 }) {
-  const isDark = theme === 'nocturna';
-  const bg = isDark ? '#161514' : '#F4EFE6';
+  const isDark = ['nocturna','bosque','azul'].includes(theme);
+  const bg = ({papel:'#F4EFE6',bosque:'#153B30',azul:'#192f48',arcilla:'#f5e4d4',nocturna:'#211d20'})[theme];
   const fg = isDark ? '#F5F2EB' : '#161514';
   const muted = isDark ? '#C8BFA8' : '#4A4640';
   const border = isDark ? 'rgba(200,191,168,0.22)' : 'rgba(22,21,20,0.14)';
-  const fontSize = isStory ? 56 : heading ? 50 : 46;
+  const fontSize = isStory ? 68 : heading ? 53 : 63;
 
   return `<!doctype html>
 <html lang="es">
@@ -257,8 +314,8 @@ function buildEditorialSlideHtml({
   }
   .top {
     display: flex; justify-content: space-between; align-items: center;
-    font-family: 'Inter', sans-serif; font-size: 16px;
-    letter-spacing: 0.28em; text-transform: uppercase; color: ${muted};
+    font-family: 'Inter', sans-serif; font-size: 20px;
+    letter-spacing: 0.14em; text-transform: uppercase; color: ${muted};
   }
   .center {
     display: flex; flex-direction: column; gap: 30px;
@@ -266,17 +323,17 @@ function buildEditorialSlideHtml({
   }
   .heading {
     font-family: 'Instrument Serif', 'Cormorant Garamond', serif;
-    font-size: ${Math.round(fontSize * 1.24)}px; line-height: 1.15; font-weight: 400;
+    font-size: ${Math.round(fontSize * (body ? 1.26 : 1.82))}px; line-height: 1.15; font-weight: 400;
   }
   .body {
     font-family: 'EB Garamond', 'Cormorant Garamond', serif;
-    font-size: ${fontSize}px; line-height: 1.38; font-weight: 400;
+    font-size: ${fontSize}px; line-height: 1.22; text-wrap: balance; font-weight: 400;
     white-space: pre-line;
   }
   .body em, .heading em { font-style: italic; color: ${isDark ? '#C8BFA8' : '#3E3830'}; }
   .meta {
     margin-top: 12px; padding-top: 22px; border-top: 1px solid ${border};
-    font-family: 'Inter', sans-serif; font-size: 18px;
+    font-family: 'Inter', sans-serif; font-size: 26px;
     letter-spacing: 0.16em; text-transform: uppercase; color: ${muted};
   }
   .meta .work {
@@ -286,8 +343,8 @@ function buildEditorialSlideHtml({
   }
   .bottom {
     display: flex; justify-content: space-between; align-items: center;
-    font-family: 'Inter', sans-serif; font-size: 16px;
-    letter-spacing: 0.28em; text-transform: uppercase; color: ${muted}; opacity: 0.78;
+    font-family: 'Inter', sans-serif; font-size: 20px;
+    letter-spacing: 0.14em; text-transform: uppercase; color: ${muted}; opacity: 0.78;
   }
 </style>
 </head>
@@ -316,9 +373,87 @@ function buildEditorialSlideHtml({
  * Generates an autonomous 6-slide philosophical carousel (4:5) OR 9:16 atmospheric piano Reel
  * right inside GitHub Actions so the account never runs out of content!
  */
-async function generateAutonomousCloudPost(slot, history) {
+// Prompts for the verified corpus. Interpretation is always separate from the quotation.
+const readingPairs = [
+ ['quietud','¿A qué lugar vuelves cuando necesitas silencio?'],
+ ['dentro','¿De dónde nacen tus gestos más generosos?'],
+ ['diez mil años','¿Qué pospones como si sobraran años?'],
+ ['río','¿Qué instante se te fue mientras intentabas retenerlo?'],
+ ['mientras','¿Qué gesto amable todavía está a tu alcance?'],
+ ['instante','¿Cuánto puede durar un solo momento feliz?'],
+ ['jóvenes','¿Qué esperabas que pasara en aquellas noches?'],
+ ['ocho años','¿Cuándo deja una ciudad de ser extraña?'],
+ ['opiniones','¿Qué historia añadiste a lo que ocurrió?'],
+ ['exijas','¿Dónde termina tu deseo y empieza la exigencia?'],
+ ['estorba','¿Qué necesitarías para poder elegir en un día difícil?'],
+ ['silencio','¿Qué escucharías si dejaras un segundo más de silencio?'],
+ ['a solas','¿Qué conservarías de ti sin público?'],
+ ['mirará','¿En qué momento se da vuelta la mirada?'],
+ ['por amor','¿Basta una buena intención para explicar un gesto?'],
+ ['convertirse','¿En qué te pareces a lo que combates?'],
+ ['permiso','¿De quién esperas la aprobación para empezar?'],
+ ['explotan','¿Quién puede contar una experiencia compartida?'],
+ ['deliberadamente','¿Qué elegiste hoy por voluntad propia?'],
+ ['compañía','¿Cómo es una tarde en tu propia compañía?'],
+ ['esté donde esté','¿Qué trabajo te deja a solas en medio del ruido?'],
+ ['entre la gente','¿En qué lugar lleno de gente te sentiste invisible?'],
+ ['a cambio','¿Cuánta vida entregarías por aquello que deseas?'],
+ ['sueño','¿Qué queda cuando ya no puedes despertar?'],
+ ['música','¿Qué reconoce el oído que la mirada pasa por alto?'],
+ ['alimento','¿Cómo se llama el hambre de Gregorio?'],
+ ['ocultar','¿Cambiaría el cuadro si desapareciera la firma?'],
+ ['autobiografía','¿Qué dice de ti la última crítica que escribiste?'],
+ ['eso es todo','¿En qué se reconoce una buena página?'],
+ ['todo','¿Cómo dibujarías una emoción sin nombrarla?'],
+ ['demostrar','¿Qué novela te dejó una duda para siempre?'],
+ ['aburrimiento','¿Qué sucede después de alcanzar lo que querías?'],
+ ['oscilación','¿Cómo se siente el vaivén entre el dolor y el aburrimiento?'],
+ ['azar','¿Qué giro inesperado acabó pareciendo un camino?'],
+ ['esperanza','¿Por qué a veces duele tener razón?'],
+ ['sin ver','¿Qué tienes delante y apenas distingues?'],
+ ['en ella','¿Qué objeto cotidiano sería imposible reemplazar?'],
+ ['sobre la mar','¿Puede importar una huella que desaparece?'],
+ ['una','¿Cómo se reconoce una voz entre tantos ecos?'],
+ ['cristales','¿Qué sonido te devuelve a la infancia?'],
+ ['Sancho','¿A quién le contarías qué significa ser libre?'],
+ ['no quiero','¿Por qué empieza el relato con una omisión?'],
+ ['alguna cosa','¿Qué salvarías de un mal libro?'],
+ ['hasta este momento','¿Cuándo cambiaste de opinión sobre ti?'],
+ ['enteramente','¿Cuánto podemos saber de una vida que aún no empieza?']
+];
+function chooseReading(quotes,history,queue){
+  const rows=history.filter(x=>x.externalMediaId).sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt));
+  const used=q=>rows.filter(p=>p.quoteId==='codex:'+q.id||p.author===q.author&&p.caption?.includes(q.text));
+  const available=quotes.filter(q=>!queue.some(p=>p.status==='pending'&&(p.quoteId==='codex:'+q.id||p.author===q.author&&p.caption?.includes(q.text))));
+  if(!available.length)throw Error('Todas las citas están reservadas.');
+  const score=q=>[used(q).length,Number(q.author===rows[0]?.author),rows.slice(0,7).filter(r=>r.author===q.author).length,Date.parse(used(q)[0]?.publishedAt)||0,q.id];
+  return available.sort((a,b)=>{
+    const left=score(a),right=score(b);
+    for(let i=0;i<left.length;i++)if(left[i]!==right[i])return left[i]-right[i];
+    return 0;
+  })[0];
+}
+function readingPlan(quote,rotation){
+ const pair=readingPairs[quote.id-1];
+ if(!pair||!quote.text.toLocaleLowerCase('es').includes(pair[0].toLocaleLowerCase('es')))throw Error('La lectura no corresponde a la cita.');
+ const [word,question]=pair;
+ const attention=[
+  'Vuelve a leer la frase y haz una pausa justo antes de «'+word+'». ¿Qué esperabas encontrar en su lugar?',
+  'Prueba a cambiar «'+word+'» por una expresión tuya. Escucha cómo se modifica el tono de la frase.',
+  'Copia la frase y subraya «'+word+'». Léela después en voz alta, como si se la dijeras a alguien concreto.'
+ ];
+ const close=[
+  'Piensa en una escena de esta semana que te haya devuelto a esa pregunta. ¿Quién estaba allí?',
+  '¿Recuerdas una ocasión en la que habrías respondido de otra manera? Anota qué cambió desde entonces.',
+  'Imagina que dos amigos leen la misma página y llegan a conclusiones distintas. ¿Qué le preguntarías a cada uno?'
+ ];
+ return {question,word,attention:attention[rotation%3],close:close[(rotation+1)%3]};
+}
+
+
+async function generateAutonomousCloudPost(slot, history, queue) {
   const quotes = readJsonSafe(QUOTES_FILE, []);
-  const dossiers = readJsonSafe(DOSSIERS_FILE, {});
+
   if (!Array.isArray(quotes) || !quotes.length || quotes.some((entry) =>
     !Number.isSafeInteger(entry?.id) ||
     !['text', 'author', 'work', 'original', 'ref', 'translation', 'source'].every(
@@ -328,22 +463,11 @@ async function generateAutonomousCloudPost(slot, history) {
     throw new Error('Falta un corpus cotejado válido en data/codex-corpus.json.');
   }
 
-  const codexHistory = history.filter(({ quoteId }) => String(quoteId).startsWith('codex:'));
-  const usedQuoteIds = new Set(codexHistory.map(({ quoteId }) => quoteId));
-  const quote = quotes.find(({ id }) => !usedQuoteIds.has(`codex:${id}`)) ||
-    quotes[codexHistory.length % quotes.length];
+  const quote = chooseReading(quotes,history,queue);
+  const rotation = history.filter(h=>h.generatedInCloud&&h.externalMediaId).length;
+  const reading = readingPlan(quote,rotation);
   const quoteWork = `${quote.work} · ${quote.ref}`;
   const sourceLine = `Fuente · ${quote.author}, ${quoteWork} · ${quote.translation} · ${quote.source}`;
-
-  const dossierKey = normalizeKey(quote.author);
-  const dossier = dossiers[dossierKey] || {
-    school: 'Filosofía y literatura clásica',
-    keyConcept: 'Pensar despacio frente al ruido',
-    schoolExplanation: `La obra de ${quote.author} recuerda que detenerse a examinar la propia conciencia es un acto de *lucidez silenciosa*.`,
-    historicalContext: `Publicado en «${quote.work}»${quote.year ? ` (${quote.year})` : ''}, una lectura que sigue dialogando con nuestra época.`,
-    furtherReading: `«${quote.work}» de ${quote.author}.`,
-    modernLens: `Hoy vivimos rodeados de respuestas instantáneas; volver a ${quote.author} devuelve peso a las preguntas verdaderas.`,
-  };
 
   const tmpDir = path.join(ROOT, '.tmp_cloud_gen');
   fs.mkdirSync(tmpDir, { recursive: true });
@@ -355,7 +479,7 @@ async function generateAutonomousCloudPost(slot, history) {
 
   const stamp = Date.now().toString(36);
   const makeReel = slot === 'night';
-  const theme = slot === 'night' ? 'nocturna' : 'papel';
+  const theme = ['papel','bosque','arcilla','azul'][rotation%4];
   const localMediaFiles = [];
   let localStoryFile = null;
 
@@ -369,7 +493,7 @@ async function generateAutonomousCloudPost(slot, history) {
           width: 1080,
           height: 1920,
           theme: 'nocturna',
-          eyebrow: `PAUSA NOCTURNA · ${dossier.school.slice(0, 28)}`,
+          eyebrow: 'PAUSA NOCTURNA · '+quote.author,
           heading: '',
           body: `«${quote.text}»`,
           author: quote.author,
@@ -410,50 +534,13 @@ async function generateAutonomousCloudPost(slot, history) {
     } else {
       // 6-Slide Deep Philosophical Carousel (4:5 — 1080x1350 JPEG)
       const slides = [
-        {
-          eyebrow: `${dossier.school.slice(0, 34)} · ARCHIVO`,
-          heading: `Lo que casi nadie lee detrás de esta frase de *${quote.author}*.`,
-          body: `${dossier.keyConcept}. Un archivo en 6 páginas para leer despacio.`,
-          author: quote.author,
-          work: quoteWork,
-        },
-        {
-          eyebrow: 'LA CITA EXACTA',
-          heading: '',
-          body: `«${quote.text}»`,
-          author: quote.author,
-          work: quoteWork,
-        },
-        {
-          eyebrow: 'CORRIENTE FILOSÓFICA',
-          heading: '',
-          body: dossier.schoolExplanation,
-          author: '',
-          work: '',
-        },
-        {
-          eyebrow: 'CONTEXTO DE LA OBRA',
-          heading: '',
-          body: dossier.historicalContext,
-          author: '',
-          work: '',
-        },
-        {
-          eyebrow: 'POR QUÉ IMPORTA HOY',
-          heading: '',
-          body: dossier.modernLens,
-          author: '',
-          work: '',
-        },
-        {
-          eyebrow: 'NOTA AL MARGEN · QUÉ LEER',
-          heading: '',
-          body: `Guarda este archivo para volver cuando regrese el ruido.\n\nPor dónde empezar: *${dossier.furtherReading}*`,
-          author: '@tinta.enpausa',
-          work: 'Un archivo para pensar despacio',
-        },
+        {eyebrow:'UNA PREGUNTA · '+quote.author,heading:reading.question,body:'',author:quote.author,work:quoteWork},
+        {eyebrow:'EL PASAJE',heading:'',body:'«'+quote.text+'»',author:quote.author,work:quoteWork},
+        {eyebrow:'LECTURA EN VOZ ALTA',heading:'«'+reading.word+'»',body:reading.attention},
+        {eyebrow:'AL MARGEN',heading:'',body:reading.close},
+        {eyebrow:'TU TURNO',heading:'',body:reading.question+'\n\nIntenta responder en dos líneas. Empieza por un recuerdo.'},
+        {eyebrow:'VOLVER AL TEXTO',heading:quote.work,body:'Busca el pasaje en '+quote.ref+'. Lee la página completa y elige una segunda frase para acompañarlo.',author:quote.author,work:quote.translation}
       ];
-
       const page = await browser.newPage({ viewport: { width: 1080, height: 1350 } });
       for (let i = 0; i < slides.length; i++) {
         const s = slides[i];
@@ -461,7 +548,7 @@ async function generateAutonomousCloudPost(slot, history) {
           buildEditorialSlideHtml({
             width: 1080,
             height: 1350,
-            theme: i % 2 === 1 && theme === 'papel' ? 'nocturna' : theme,
+            theme: i===1||i===4 ? (['bosque','azul'].includes(theme)?'papel':'nocturna') : theme,
             eyebrow: s.eyebrow,
             heading: s.heading,
             body: s.body,
@@ -490,7 +577,7 @@ async function generateAutonomousCloudPost(slot, history) {
         theme: 'nocturna',
         eyebrow: 'NUEVO ARCHIVO EN EL FEED',
         heading: quote.author,
-        body: `«${quote.text.slice(0, 140)}${quote.text.length > 140 ? '…' : ''}»`,
+        body: '«'+quote.text+'»',
         author: quote.work,
         work: 'Toca para leer el archivo completo',
         slideIndex: 1,
@@ -529,8 +616,7 @@ async function generateAutonomousCloudPost(slot, history) {
     }
   }
 
-  const caption = `«${quote.text}»\n— ${quote.author}, ${quote.work}${quote.year ? ` (${quote.year})` : ''}.\n\n${dossier.modernLens}\n\nSi quieres seguir leyendo: ${dossier.furtherReading}\n\nGuárdalo para cuando vuelva el ruido.\n\n${sourceLine}\n\n#filosofia #literaturaclasica #pensardespacio #lecturas #tintaenpausa #estoicismo`;
-
+  const caption = [reading.question,'«'+quote.text+'»',quote.author+' · '+quoteWork,reading.attention,sourceLine,'#literatura #lecturas #tintaenpausa'].join('\n\n');
   return {
     id: `auto-${stamp}`,
     quoteId: `codex:${quote.id}`,
@@ -548,7 +634,7 @@ async function generateAutonomousCloudPost(slot, history) {
   };
 }
 
-async function publishLiveToInstagram(item) {
+async function publishLiveToInstagram(item, checkpoint) {
   let publishedMediaId = '';
 
   if (item.kind === 'reel') {
@@ -589,6 +675,7 @@ async function publishLiveToInstagram(item) {
     publishedMediaId = pub.id;
   }
 
+  checkpoint(publishedMediaId);
   let permalink = null;
   try {
     const info = await graphGet(publishedMediaId, { fields: 'permalink' });
@@ -597,6 +684,7 @@ async function publishLiveToInstagram(item) {
     // Non-fatal
   }
 
+  if(permalink)checkpoint(publishedMediaId,permalink);
   let storyMediaId = null;
   if (item.storyUrl) {
     try {
@@ -618,8 +706,11 @@ async function publishLiveToInstagram(item) {
 async function main() {
   const automaticCron = process.env.GITHUB_EVENT_NAME === 'schedule';
   const recoveryDate = process.env.TINTA_RECOVERY_DATE || '';
-  const automatic = automaticCron || Boolean(recoveryDate);
+  const rawId = process.env.REQUESTED_POST_ID?.trim() || '';
+  const standby = standbyRequest(rawId, process.env.GITHUB_EVENT_NAME, SLOT_OVERRIDE, Date.now());
+  const automatic = automaticCron || Boolean(recoveryDate) || !!standby;
   const trigger = automaticCron ? readJsonSafe(process.env.GITHUB_EVENT_PATH || '', {}) : {};
+  if (automaticCron && !Object.hasOwn(SCHEDULE_SLOTS,trigger.schedule)) throw Error('Horario de origen desconocido.');
   const slot = SCHEDULE_SLOTS[trigger.schedule] || detectMexicoSlot();
   const slotDate = automaticSlotDate(new Date(), slot, automaticCron);
   if (recoveryDate && recoveryDate !== slotDate) {
@@ -634,11 +725,12 @@ async function main() {
 
   // Always verify Meta token health first
   const acct = await graphGet(IG_ID, { fields: 'id,username,media_count' });
+  if (acct.username !== 'tinta.enpausa' || String(acct.id)!==IG_ID) throw Error('Cuenta de destino inesperada.');
   console.log(`[Meta API OK] Cuenta conectada: @${acct.username} (posts actuales: ${acct.media_count})`);
 
   const queue = JSON.parse(fs.readFileSync(QUEUE_FILE, 'utf8'));
   const history = JSON.parse(fs.readFileSync(HISTORY_FILE, 'utf8'));
-  const requestedId = process.env.REQUESTED_POST_ID?.trim() || '';
+  const requestedId = standby ? '' : rawId;
   if (requestedId && (automatic || FORCE_GENERATE)) {
     throw new Error('La publicación inmediata requiere un ID y una ejecución manual específica.');
   }
@@ -651,7 +743,7 @@ async function main() {
   let selectedItem = null;
   if (requestedId) {
     selectedItem = queue.find((x) => x.id === requestedId);
-    if (publishedIds.has(requestedId) || selectedItem?.status === 'published') {
+    if (publishedIds.has(requestedId) || selectedItem?.externalMediaId || selectedItem?.status === 'published') {
       console.log(`[YA PUBLICADO] ${requestedId}`);
       return;
     }
@@ -659,29 +751,30 @@ async function main() {
       throw new Error(`La pieza solicitada no está disponible: ${requestedId}`);
     }
   } else if (!FORCE_GENERATE) {
-    const pending = queue.filter((x) => x.status === 'pending' && !x.immediateOnly && !publishedIds.has(x.id));
-    selectedItem = pending.find((x) => x.preferredSlot === slot) || pending[0] || null;
+    selectedItem = selectPending(queue, history, slot, standby);
   }
 
   const fromQueue = Boolean(selectedItem);
   if (!selectedItem) {
     console.log('[Modo Infinito 24/7] Generando pieza nueva automáticamente en el runner...');
-    selectedItem = await generateAutonomousCloudPost(slot, history);
+    selectedItem = await generateAutonomousCloudPost(slot, history, queue);
   } else {
     console.log(`[Cola 24/7] Seleccionada pieza pendiente: ${selectedItem.id} | ${selectedItem.title} (${selectedItem.kind})`);
   }
 
+  validateItem(selectedItem);
+  if (fromQueue && !DRY_RUN) await verifyRecentFeed(selectedItem, standby);
   if (DRY_RUN) {
     // Verify all remote HTTPS Release URLs return 200 OK
     for (const u of selectedItem.mediaUrls) {
       if (u.startsWith('https://')) {
-        const head = await fetch(u, { method: 'HEAD', redirect: 'follow' });
+        const head = await readWithBackoff(u, { method: 'HEAD', redirect: 'follow' });
         console.log(`[DRY_RUN] Verificación URL (${head.status}): ${u.split('/').pop()}`);
         if (!head.ok) throw new Error(`Asset inaccesible (${head.status}): ${u}`);
       }
     }
     if (selectedItem.storyUrl && selectedItem.storyUrl.startsWith('https://')) {
-      const headS = await fetch(selectedItem.storyUrl, { method: 'HEAD', redirect: 'follow' });
+      const headS = await readWithBackoff(selectedItem.storyUrl, { method: 'HEAD', redirect: 'follow' });
       console.log(`[DRY_RUN] Verificación Story 9:16 (${headS.status}): ${selectedItem.storyUrl.split('/').pop()}`);
       if (!headS.ok) throw new Error(`Story inaccesible (${headS.status}): ${selectedItem.storyUrl}`);
     }
@@ -689,35 +782,42 @@ async function main() {
     return;
   }
 
-  const res = await publishLiveToInstagram(selectedItem);
-  const nowIso = new Date().toISOString();
-  console.log(`[PUBLICADO LIVE] media_id=${res.publishedMediaId} | permalink=${res.permalink || 'n/a'} | story=${res.storyMediaId || 'omitida'}`);
-
-  if (fromQueue) {
-    selectedItem.status = 'published';
-    selectedItem.publishedAt = nowIso;
-    selectedItem.externalMediaId = res.publishedMediaId;
-    selectedItem.permalink = res.permalink;
-    selectedItem.storyMediaId = res.storyMediaId;
-    writeJson(QUEUE_FILE, queue);
-  }
-
-  history.push({
-    id: selectedItem.id,
-    quoteId: selectedItem.quoteId || null,
-    title: selectedItem.title,
-    author: selectedItem.author,
-    kind: selectedItem.kind,
-    slot: requestedId ? 'immediate' : slot,
-    slotDate,
+  const entry = {
+    id: selectedItem.id, quoteId: selectedItem.quoteId || null,
+    title: selectedItem.title, author: selectedItem.author, kind: selectedItem.kind,
+    slot: requestedId ? 'immediate' : slot, slotDate,
     generatedInCloud: Boolean(selectedItem.generatedInCloud),
-    externalMediaId: res.publishedMediaId,
-    storyMediaId: res.storyMediaId,
-    permalink: res.permalink,
-    publishedAt: nowIso,
-  });
-  writeJson(HISTORY_FILE, history);
+    trigger: standby ? 'standby' : automaticCron ? 'schedule' : 'manual',
+    runId: process.env.GITHUB_RUN_ID || null,
+    externalMediaId: null, storyMediaId:null, permalink:null, publishedAt:null,
+  };
+  // Commit the receipt locally immediately after Meta accepts the feed, before
+  // resolving the link or publishing the companion story. The workflow persists
+  // these files in its always() step. A post request is never retried blindly.
+  const checkpoint = (mediaId, link=null, storyId=null) => {
+    if (!mediaId) throw Error('La plataforma no devolvió un comprobante.');
+    if (!entry.externalMediaId) {
+      entry.publishedAt = new Date().toISOString();
+      history.push(entry);
+    }
+    entry.externalMediaId = String(mediaId);
+    entry.permalink = link || entry.permalink;
+    entry.storyMediaId = storyId || entry.storyMediaId;
+    writeJson(HISTORY_FILE, history);
+    if (fromQueue) {
+      Object.assign(selectedItem, {
+        status:'published',publishedAt:entry.publishedAt,externalMediaId:entry.externalMediaId,
+        permalink:entry.permalink,storyMediaId:entry.storyMediaId,
+      });
+      writeJson(QUEUE_FILE, queue);
+    }
+  };
+  if (standby) standbyRequest(rawId, process.env.GITHUB_EVENT_NAME, slot, Date.now());
+  const res = await publishLiveToInstagram(selectedItem, checkpoint);
+  checkpoint(res.publishedMediaId,res.permalink,res.storyMediaId);
+  console.log('[PUBLICADO LIVE]',entry.trigger,entry.slotDate,entry.slot,entry.externalMediaId,entry.permalink || 'sin enlace');
 }
+
 
 main().catch((err) => {
   console.error('[ERROR AUTOPILOTO 24/7]', err);
