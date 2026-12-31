@@ -101,18 +101,6 @@ function detectMexicoSlot() {
   return 'night';
 }
 
-function escapeHtml(input = '') {
-  return String(input)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-function formatEditorialItalics(text = '') {
-  return escapeHtml(text).replace(/\*([^*]+)\*/g, '<em>$1</em>');
-}
-
 function resolveChromeExecutable() {
   const candidates = [
     process.env.CHROME_EXECUTABLE_PATH,
@@ -266,114 +254,6 @@ async function uploadToRelease(localPath, assetName, mimeType) {
   return asset.browser_download_url;
 }
 
-function buildEditorialSlideHtml({
-  width,
-  height,
-  theme,
-  eyebrow,
-  heading,
-  body,
-  author,
-  work,
-  slideIndex,
-  totalSlides,
-  isStory,
-}) {
-  const isDark = ['nocturna','bosque','azul'].includes(theme);
-  const bg = ({papel:'#F4EFE6',bosque:'#153B30',azul:'#192f48',arcilla:'#f5e4d4',nocturna:'#211d20'})[theme];
-  const fg = isDark ? '#F5F2EB' : '#161514';
-  const muted = isDark ? '#C8BFA8' : '#4A4640';
-  const border = isDark ? 'rgba(200,191,168,0.22)' : 'rgba(22,21,20,0.14)';
-  const fontSize = isStory ? 68 : heading ? 53 : 63;
-
-  return `<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8" />
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
-    width: ${width}px; height: ${height}px; overflow: hidden;
-    background: ${bg}; color: ${fg};
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    position: relative;
-  }
-  .grain {
-    position: absolute; inset: 0; pointer-events: none; opacity: ${isDark ? 0.16 : 0.12};
-    background-image: radial-gradient(${isDark ? 'rgba(245,242,235,0.25)' : 'rgba(22,21,20,0.16)'} 0.7px, transparent 0.7px);
-    background-size: 6px 6px;
-  }
-  .frame {
-    position: absolute; inset: 48px;
-    border: 1px solid ${border};
-    padding: 72px 76px;
-    display: flex; flex-direction: column; justify-content: space-between;
-  }
-  .top {
-    display: flex; justify-content: space-between; align-items: center;
-    font-family: 'Inter', sans-serif; font-size: 20px;
-    letter-spacing: 0.14em; text-transform: uppercase; color: ${muted};
-  }
-  .center {
-    display: flex; flex-direction: column; gap: 30px;
-    justify-content: center; flex: 1; padding: 28px 0;
-  }
-  .heading {
-    font-family: 'Instrument Serif', 'Cormorant Garamond', serif;
-    font-size: ${Math.round(fontSize * (body ? 1.26 : 1.82))}px; line-height: 1.15; font-weight: 400;
-  }
-  .body {
-    font-family: 'EB Garamond', 'Cormorant Garamond', serif;
-    font-size: ${fontSize}px; line-height: 1.22; text-wrap: balance; font-weight: 400;
-    white-space: pre-line;
-  }
-  .body em, .heading em { font-style: italic; color: ${isDark ? '#C8BFA8' : '#3E3830'}; }
-  .meta {
-    margin-top: 12px; padding-top: 22px; border-top: 1px solid ${border};
-    font-family: 'Inter', sans-serif; font-size: 26px;
-    letter-spacing: 0.16em; text-transform: uppercase; color: ${muted};
-  }
-  .meta .work {
-    display: block; margin-top: 8px; font-family: 'EB Garamond', serif;
-    font-size: 26px; letter-spacing: 0.02em; text-transform: none; font-style: italic;
-    opacity: 0.85;
-  }
-  .bottom {
-    display: flex; justify-content: space-between; align-items: center;
-    font-family: 'Inter', sans-serif; font-size: 20px;
-    letter-spacing: 0.14em; text-transform: uppercase; color: ${muted}; opacity: 0.78;
-  }
-</style>
-</head>
-<body>
-  <div class="grain"></div>
-  <div class="frame">
-    <div class="top">
-      <span>${escapeHtml(eyebrow || 'TINTA EN PAUSA')}</span>
-      <span>${totalSlides > 1 ? `${String(slideIndex).padStart(2, '0')} / ${String(totalSlides).padStart(2, '0')}` : 'ARCHIVO'}</span>
-    </div>
-    <div class="center">
-      ${heading ? `<div class="heading">${formatEditorialItalics(heading)}</div>` : ''}
-      ${body ? `<div class="body">${formatEditorialItalics(body)}</div>` : ''}
-      ${author ? `<div class="meta">— ${escapeHtml(author)}${work ? `<span class="work">${escapeHtml(work)}</span>` : ''}</div>` : ''}
-    </div>
-    <div class="bottom">
-      <span>@TINTA.ENPAUSA</span>
-      <span>${isStory ? 'NUEVO ARCHIVO EN EL FEED' : totalSlides > 1 && slideIndex < totalSlides ? 'DESLIZA →' : 'GUARDA PARA PENSAR DESPACIO'}</span>
-    </div>
-  </div>
-</body>
-</html>`;
-}
-
-/**
- * Generates an autonomous 6-slide philosophical carousel (4:5) OR 9:16 atmospheric piano Reel
- * right inside GitHub Actions so the account never runs out of content!
- */
-// Prompts for the verified corpus. Interpretation is always separate from the quotation.
 const editorialFingerprints = [
   "e2982067e4f9e9ea483373d2b12640a503f1a96aa806297cf143ccd0429876e3",
   "67485b0cc695d605eab04abe68be40d538d8e95e35615d5b4d83d1456a366ff2",
@@ -491,32 +371,23 @@ function readingPlan(quote){
   return {title,detail,interpretation,scene,question};
 }
 
-async function settleEditorialPage(page) {
-  const fits=await page.evaluate(async () => {
-    await document.fonts.ready;
-    const box=document.querySelector('.frame');
-    const head=document.querySelector('.top');
-    const center=document.querySelector('.center');
-    const foot=document.querySelector('.bottom');
-    if(!box||!head||!center||!foot)return false;
-    for(const size of [1,.95,.90,.85,.80,.75]) {
-      center.querySelectorAll('.heading,.body').forEach(node=>{
-        node.dataset.baseSize ||= getComputedStyle(node).fontSize;
-        node.style.fontSize=parseFloat(node.dataset.baseSize)*size+'px';
-      });
-      const frame=box.getBoundingClientRect();
-      const top=head.getBoundingClientRect().bottom;
-      const bottom=foot.getBoundingClientRect().top;
-      const parts=[...center.children];
-      if(parts.every(part=>{
-        const r=part.getBoundingClientRect();
-        return r.top>=top+12&&r.bottom<=bottom-12&&r.left>=frame.left&&r.right<=frame.right
-          &&part.scrollWidth<=part.clientWidth+2;
-      }))return true;
-    }
-    return false;
+async function printEditionPage(page, svg, outputPath, format, printPage) {
+  const height=svg.match(/<svg[^>]*height="(1350|1920)"/)?.[1];
+  if(!height)throw Error('Formato editorial inesperado.');
+  await page.setViewportSize({width:1080,height:Number(height)});
+  await page.setContent(printPage(svg),{waitUntil:'load',timeout:12000});
+  const geometry=await page.evaluate(()=>{
+    const scene=document.querySelector('svg');
+    const letters=[...scene.querySelectorAll('[data-px]')];
+    const floor=scene.viewBox.baseVal.height;
+    return letters.length>=3&&letters.every(node=>{
+      const box=node.getBBox();
+      return Number(node.dataset.px)>=26&&box.x>=66&&box.y>=52
+        &&box.x+box.width<=1016&&box.y+box.height<floor-50;
+    });
   });
-  if(!fits)throw Error('El contenido rebasa el espacio de lectura. Se descartó esta exportación.');
+  if(!geometry)throw Error('Algún texto quedó fuera de los márgenes de lectura.');
+  await page.screenshot({path:outputPath,type:format,...(format==='jpeg'?{quality:91}:{})});
 }
 
 async function generateAutonomousCloudPost(slot, history, queue) {
@@ -532,10 +403,14 @@ async function generateAutonomousCloudPost(slot, history, queue) {
   }
 
   const quote = chooseReading(quotes,history,queue);
-  const rotation = history.filter(h=>h.generatedInCloud&&h.externalMediaId).length;
+
   const reading = readingPlan(quote);
   const quoteWork = `${quote.work} · ${quote.ref}`;
   const sourceLine = `Fuente · ${quote.author}, ${quoteWork} · ${quote.translation} · ${quote.source}`;
+  const { buildEdition, printPage } = await import('./editorial-atlas.mjs');
+  const { plan, pages } = buildEdition(quote,reading,history,slot);
+  console.log('[EDICIÓN]',plan.style,'· paleta',plan.scene+1,'·',quote.author);
+
 
   const tmpDir = path.join(ROOT, '.tmp_cloud_gen');
   fs.mkdirSync(tmpDir, { recursive: true });
@@ -547,7 +422,6 @@ async function generateAutonomousCloudPost(slot, history, queue) {
 
   const stamp = Date.now().toString(36);
   const makeReel = slot === 'night';
-  const theme = ['papel','bosque','arcilla','azul'][rotation%4];
   const localMediaFiles = [];
   let localStoryFile = null;
 
@@ -555,25 +429,8 @@ async function generateAutonomousCloudPost(slot, history, queue) {
     if (makeReel) {
       // 9:16 Atmospheric Reel with FFmpeg Ken Burns + soft harmonic piano pad
       const framePng = path.join(tmpDir, `reel_frame_${stamp}.png`);
-      const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
-      await page.setContent(
-        buildEditorialSlideHtml({
-          width: 1080,
-          height: 1920,
-          theme: 'nocturna',
-          eyebrow: 'PAUSA NOCTURNA · '+quote.author,
-          heading: '',
-          body: `«${quote.text}»`,
-          author: quote.author,
-          work: quoteWork,
-          slideIndex: 1,
-          totalSlides: 1,
-          isStory: false,
-        }),
-        { waitUntil: 'networkidle' },
-      );
-      await settleEditorialPage(page);
-      await page.screenshot({ path: framePng, type: 'png' });
+      const page = await browser.newPage();
+      await printEditionPage(page,pages[6],framePng,'png',printPage);
       await page.close();
 
       // Synthesize 9s gentle felt-piano ambient pad + slow Ken Burns zoom with FFmpeg
@@ -601,63 +458,18 @@ async function generateAutonomousCloudPost(slot, history, queue) {
       localMediaFiles.push({ path: mp4Path, mime: 'video/mp4', name: `auto_reel_${stamp}.mp4` });
     } else {
       // 6-Slide Deep Philosophical Carousel (4:5 — 1080x1350 JPEG)
-      const slides = [
-        {eyebrow:'A PIE DE PÁGINA',heading:reading.title,body:'',author:quote.author,work:quoteWork},
-        {eyebrow:'EL PASAJE',body:'«'+quote.text+'»',author:quote.author,work:quoteWork},
-        {eyebrow:'DENTRO DEL PASAJE',body:reading.detail},
-        {eyebrow:'UNA LECTURA POSIBLE',body:reading.interpretation},
-        {eyebrow:'UNA ESCENA PARA PENSARLO',body:reading.scene},
-        {eyebrow:'AL MARGEN',body:reading.question,author:quote.author,work:quoteWork},
-      ];
-
-      const page = await browser.newPage({ viewport: { width: 1080, height: 1350 } });
-      for (let i = 0; i < slides.length; i++) {
-        const s = slides[i];
-        await page.setContent(
-          buildEditorialSlideHtml({
-            width: 1080,
-            height: 1350,
-            theme: i===1||i===4 ? (['bosque','azul'].includes(theme)?'papel':'nocturna') : theme,
-            eyebrow: s.eyebrow,
-            heading: s.heading,
-            body: s.body,
-            author: s.author,
-            work: s.work,
-            slideIndex: i + 1,
-            totalSlides: slides.length,
-            isStory: false,
-          }),
-          { waitUntil: 'networkidle' },
-        );
-        await settleEditorialPage(page);
-        const outJpg = path.join(tmpDir, `auto_s${i + 1}_${stamp}.jpg`);
-        await page.screenshot({ path: outJpg, type: 'jpeg', quality: 92 });
-        localMediaFiles.push({ path: outJpg, mime: 'image/jpeg', name: `auto_${stamp}_s${i + 1}.jpg` });
+      const page = await browser.newPage();
+      for (let i=0;i<6;i++) {
+        const file=path.join(tmpDir,`auto_s${i+1}_${stamp}.jpg`);
+        await printEditionPage(page,pages[i],file,'jpeg',printPage);
+        localMediaFiles.push({path:file,mime:'image/jpeg',name:`auto_${stamp}_s${i+1}.jpg`});
       }
       await page.close();
     }
 
-    // Automatic Companion Story 9:16
-    const storyPage = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
-    await storyPage.setContent(
-      buildEditorialSlideHtml({
-        width: 1080,
-        height: 1920,
-        theme: 'nocturna',
-        eyebrow: 'NUEVO ARCHIVO EN EL FEED',
-        heading: quote.author,
-        body: '«'+quote.text+'»',
-        author: quote.work,
-        work: 'Toca para leer el archivo completo',
-        slideIndex: 1,
-        totalSlides: 1,
-        isStory: true,
-      }),
-      { waitUntil: 'networkidle' },
-    );
-    await settleEditorialPage(storyPage);
-    localStoryFile = path.join(tmpDir, `auto_story_${stamp}.jpg`);
-    await storyPage.screenshot({ path: localStoryFile, type: 'jpeg', quality: 90 });
+    const storyPage = await browser.newPage();
+    localStoryFile = path.join(tmpDir,`auto_story_${stamp}.jpg`);
+    await printEditionPage(storyPage,pages[6],localStoryFile,'jpeg',printPage);
     await storyPage.close();
   } finally {
     await browser.close();
@@ -700,6 +512,7 @@ async function generateAutonomousCloudPost(slot, history, queue) {
     status: 'pending',
     addedAt: new Date().toISOString(),
     generatedInCloud: true,
+    editorialDesign: {style:plan.style,scene:plan.scene,version:3},
   };
 }
 
@@ -863,6 +676,7 @@ async function main() {
     title: selectedItem.title, author: selectedItem.author, kind: selectedItem.kind,
     slot: requestedId ? 'immediate' : slot, slotDate,
     generatedInCloud: Boolean(selectedItem.generatedInCloud),
+    ...(selectedItem.editorialDesign ? {editorialDesign:selectedItem.editorialDesign} : {}),
     trigger: standby ? 'standby' : automaticCron ? 'schedule' : 'manual',
     runId: process.env.GITHUB_RUN_ID || null,
     externalMediaId: null, storyMediaId:null, permalink:null, publishedAt:null,
