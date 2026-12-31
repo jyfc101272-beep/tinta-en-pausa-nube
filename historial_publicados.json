@@ -137,5 +137,21 @@
     "storyMediaId": "18138714268741335",
     "permalink": "https://www.instagram.com/p/DhnHcyPDQXX/",
     "publishedAt": "2026-12-31T11:26:18.976Z"
+  },
+  {
+    "id": "q10-kafka-el-hacha-mar-helado",
+    "quoteId": null,
+    "title": "Franz Kafka: El hacha y el mar helado",
+    "author": "Franz Kafka",
+    "kind": "single",
+    "slot": "morning",
+    "slotDate": "2026-12-31",
+    "generatedInCloud": false,
+    "trigger": "standby",
+    "runId": "52979548608",
+    "externalMediaId": "17937723294162455",
+    "storyMediaId": "18134856235881416",
+    "permalink": "https://www.instagram.com/p/DhnakICHO9J/",
+    "publishedAt": "2026-12-31T14:13:24.756Z"
   }
 ]
