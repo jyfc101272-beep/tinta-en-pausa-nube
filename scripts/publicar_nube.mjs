@@ -118,29 +118,38 @@ function resolveChromeExecutable() {
 
 // A standby run represents exactly one late, already scheduled, queued item.
 // The original cron and the standby share the workflow's concurrency group.
-const STANDBY_PREFIX = 'turno-v1:';
+const itemDigest = item => createHash('sha256').update(JSON.stringify(item)).digest('hex');
+function manualRequest(rawId) {
+  if(!rawId || /^[\w-]{1,160}$/.test(rawId))return {id:rawId};
+  const m=/^ahora-v1:([\w-]{1,160}):([a-f0-9]{64})$/.exec(rawId);
+  if(!m)throw Error('Solicitud manual incorrecta.');
+  return {id:m[1],digest:m[2]};
+}
 function slotStart(date, slot) {
   return Date.parse(date + 'T00:00:00-06:00') + SLOT_MINUTE[slot] * 60000;
 }
 function standbyRequest(id, event, slot, now) {
-  if (!id.startsWith(STANDBY_PREFIX)) return null;
-  const match = /^turno-v1:(\d{4}-\d{2}-\d{2}):(morning|midday|night):([\w-]{1,160}):([a-f0-9]{64})$/.exec(id);
+  if (!id.startsWith('turno-v')) return null;
+  const match = /^turno-v[12]:(\d{4}-\d{2}-\d{2}):(morning|midday|night):([\w-]{1,160}):([a-f0-9]{64})$/.exec(id);
   if (!match || event !== 'workflow_dispatch' || match[2] !== slot || FORCE_GENERATE) throw Error('Respaldo inválido.');
   const [, date, , expected, digest] = match;
   const age = now - slotStart(date, slot);
   if (date !== mexicoClock(new Date(now))[0] || !Number.isFinite(age) || age < 15 * 60000 || age > 110 * 60000) {
     throw Error('El respaldo está fuera de la ventana del turno.');
   }
-  return { date, expected, digest };
+  const generate=id.startsWith('turno-v2:');
+  if(generate&&(expected!=='atlas'||digest!==itemDigest(['atlas',date,slot])))throw Error('Reserva automática inválida.');
+  return { date, expected, digest, generate, due:slotStart(date,slot) };
 }
 function selectPending(queue, history, slot, standby) {
   const published = new Set(history.filter(h => h.externalMediaId).map(h => h.id));
   const pool = queue.filter(p => p.status === 'pending' && !p.externalMediaId && !p.immediateOnly && !published.has(p.id));
   const item = pool.find(p => p.preferredSlot === slot) || pool[0] || null;
-  if (standby && (!item || item.id !== standby.expected || item.preferredSlot !== slot ||
-      createHash('sha256').update(JSON.stringify(item)).digest('hex') !== standby.digest)) {
+  if (standby && (standby.generate ? !!item :
+      !item || item.id !== standby.expected || itemDigest(item)!==standby.digest)) {
     throw Error('La pieza del turno cambió. Se cancela el respaldo.');
   }
+  if(item&&queue.filter(q=>q.id===item.id).length!==1)throw Error('Identificador repetido en la cola.');
   return item;
 }
 const comparable = value => String(value || '').normalize('NFC').replace(/\s+/g,' ').trim();
@@ -152,7 +161,7 @@ async function verifyRecentFeed(item, standby) {
     (!Number.isFinite(Date.parse(m.timestamp)) || Date.now()-Date.parse(m.timestamp) < 48*3600000))) {
     throw Error('Instagram ya muestra esta pieza. Revisa los comprobantes antes de otro envío.');
   }
-  if (standby && feed.data.some(m => !Number.isFinite(Date.parse(m.timestamp)) || Date.now()-Date.parse(m.timestamp)<45*60000)) {
+  if (standby && feed.data.some(m => !Number.isFinite(Date.parse(m.timestamp)) || Date.parse(m.timestamp)>=standby.due || Date.now()-Date.parse(m.timestamp)<45*60000)) {
     throw Error('Hay otra publicación reciente. Se omite el respaldo.');
   }
 }
@@ -162,10 +171,14 @@ function validateItem(item) {
   if (item.kind==='carousel' ? item.mediaUrls.length<2 || item.mediaUrls.length>10 : item.mediaUrls.length!==1)
     throw Error('Cantidad de imágenes inesperada.');
   if (new Set(item.mediaUrls).size!==item.mediaUrls.length) throw Error('Hay imágenes repetidas en el carrusel.');
+  if (!comparable(item.caption)||typeof item.caption!=='string')throw Error('Falta el texto de la publicación.');
+  if (item.storyUrl&&item.mediaUrls.includes(item.storyUrl))throw Error('Se usó una página como historia.');
   if ([...String(item.caption||'')].length>2200) throw Error('El texto de publicación supera el límite.');
   for (const url of [...item.mediaUrls, ...(item.storyUrl?[item.storyUrl]:[])]) {
     if (DRY_RUN && item.generatedInCloud && url.startsWith('file://')) continue;
-    if (!url.startsWith('https://github.com/'+GITHUB_REPO+'/releases/download/'+RELEASE_TAG+'/')) throw Error('Archivo ajeno a la biblioteca.');
+    const prefix='https://github.com/'+GITHUB_REPO+'/releases/download/'+RELEASE_TAG+'/';
+    const expected=url!==item.storyUrl&&item.kind==='reel'?/^[\w.-]{1,180}\.mp4$/i:/^[\w.-]{1,180}\.(?:jpe?g|png)$/i;
+    if (!url.startsWith(prefix)||!expected.test(url.slice(prefix.length))) throw Error('Archivo ajeno a la biblioteca.');
   }
 }
 async function readWithBackoff(url, options={}) {
@@ -224,7 +237,7 @@ async function uploadToRelease(localPath, assetName, mimeType) {
     Accept: 'application/vnd.github+json',
     'User-Agent': 'TintaEnPausaCloud/1.0',
   };
-  let relRes = await fetch(
+  let relRes = await readWithBackoff(
     `https://api.github.com/repos/${GITHUB_REPO}/releases/tags/${encodeURIComponent(RELEASE_TAG)}`,
     { headers },
   );
@@ -242,10 +255,12 @@ async function uploadToRelease(localPath, assetName, mimeType) {
   if (!relRes.ok) throw new Error(`Error accediendo a release ${RELEASE_TAG} (${relRes.status})`);
   const rel = await relRes.json();
   const uploadBase = rel.upload_url.replace(/\{.*$/, '');
+  if(!uploadBase.startsWith('https://uploads.github.com/repos/'+GITHUB_REPO+'/releases/'))throw Error('Destino de subida desconocido.');
   const upRes = await fetch(`${uploadBase}?name=${encodeURIComponent(assetName)}`, {
     method: 'POST',
     headers: { ...headers, 'Content-Type': mimeType },
     body: fs.readFileSync(localPath),
+    signal:AbortSignal.timeout(45000),redirect:'error',
   });
   if (!upRes.ok) {
     throw new Error(`Error subiendo asset ${assetName} (${upRes.status}): ${await upRes.text()}`);
@@ -348,20 +363,132 @@ const editorialReadings = [
   ["Cuando cambia la idea que tienes de ti", "«Hasta este momento» dibuja una frontera. Elizabeth vuelve a mirar su propio juicio al releer una carta.", "Descubrir que interpretamos mal a alguien también puede desordenar la imagen que teníamos de nuestra lucidez.", "Piensa en una primera impresión que tuviste que corregir. Recuerda el detalle que al principio dejaste de lado.", "¿Qué aprendiste de ti al cambiar de opinión?"],
   ["¿Cuánto azar cabe en un matrimonio?", "La palabra «enteramente» lleva la idea al extremo. Es Charlotte quien habla en la novela. Conviene escuchar la voz del personaje.", "La frase obliga a pensar cuánto puede saberse de una vida compartida antes de empezar a vivirla.", "Dos personas hacen planes para los siguientes diez años. Ninguna sabe todavía cómo será un martes cualquiera en la misma casa.", "¿Qué solo se conoce con el tiempo?"]
 ];
-function chooseReading(quotes,history,queue){
-  const rows=history.filter(x=>x.externalMediaId).sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt));
-  const used=q=>rows.filter(p=>p.quoteId==='codex:'+q.id||p.author===q.author&&p.caption?.includes(q.text));
-  const available=quotes.filter(q=>!queue.some(p=>p.status==='pending'&&(p.quoteId==='codex:'+q.id||p.author===q.author&&p.caption?.includes(q.text))));
-  if(!available.length)throw Error('Todas las citas están reservadas.');
-  const score=q=>[used(q).length,Number(q.author===rows[0]?.author),rows.slice(0,7).filter(r=>r.author===q.author).length,Date.parse(used(q)[0]?.publishedAt)||0,q.id];
-  return available.sort((a,b)=>{
-    const left=score(a),right=score(b);
-    for(let i=0;i<left.length;i++)if(left[i]!==right[i])return left[i]-right[i];
-    return 0;
-  })[0];
+// BEGIN shared editorial policy
+// Segunda lectura escrita para cada pasaje. La cita y la referencia provienen siempre del corpus.
+const contrapuntos={
+1:['Atención','El regreso del refugio','Retirarse es un verbo de ida. El pasaje guarda silencio sobre la vuelta.','La prueba del descanso interior quizá llegue al volver a escuchar a quien nos había irritado.','Cierras la puerta unos minutos durante una discusión. Al abrirla, decides hacer una pregunta antes de defenderte.','¿Qué cambia en tu voz cuando regresas?'],
+2:['Carácter','¿De dónde sale la generosidad?','La fuente está dentro de alguien. El agua puede llegar mucho más lejos.','Buscar el bien en uno mismo plantea una dificultad. Quien recibe nuestros actos quizá sea quien mejor conoce su valor.','Preparas una sorpresa para un amigo agotado. Al llamarlo descubres que lo que más desea es una tarde libre.','¿Cómo puedes saber qué necesita el otro?'],
+3:['Tiempo','Diez mil años en una agenda','El consejo empieza por cómo obramos. Basta mirar una agenda para saber cuánto tiempo creemos tener.','Cada compromiso promete unas horas de nuestra vida futura. A veces las prometemos dos veces.','Dos personas esperan verte el viernes. Al decir que sí a la segunda, olvidaste la primera promesa.','¿A qué le estás dando tiempo de verdad?'],
+4:['Tiempo','El río cambia de nombre','La frase construye el río con sucesos. Si faltara uno, la corriente ya sería otra.','Cuando contamos una vida por fechas elegimos las orillas. Al contarla por encuentros se mueve el cauce.','Puedes fechar una mudanza por el contrato o por la primera noche en que dormiste en paz.','¿Con qué suceso empieza para ti este año?'],
+5:['Carácter','Lo bueno que sí cabe hoy','«En tu poder» introduce un límite en mitad del consejo. Cada día cambia lo que está a nuestro alcance.','Exigir el mismo gesto a todo el mundo borraría las diferencias que el propio pasaje admite.','Una vecina lleva la cena. Otra persona deja una nota junto al plato. Las dos conocían el peso de esa tarde.','¿Qué gesto diminuto supiste recibir?'],
+6:['Memoria','El tamaño de la gratitud','La exclamación celebra el instante. La pregunta que sigue parece pedir permiso para celebrarlo.','Agradecer algo breve puede resultar difícil cuando habíamos imaginado para ello una vida entera.','La última foto de un viaje salió movida. Alguien la guarda por la risa que todavía recuerda al verla.','¿Qué agradeces aunque haya terminado?'],
+7:['Mirada','La edad de la luz','El narrador escribe «somos». Durante unas palabras hace al lector tan joven como él.','Esa invitación tiene un precio. Para entrar en su noche aceptamos una idea de la juventud que quizá nunca fue nuestra.','En la sobremesa alguien asegura que aquellos fueron los mejores años. Dos caras se iluminan y una baja la mirada.','¿Qué edad te gustaría describir a tu manera?'],
+8:['Vínculos','¿Quién conoce al paseante?','La ciudad tiene nombre propio. Las personas que la habitan se pierden en la palabra «nadie».','Reconocer a un desconocido y ser reconocido por él son dos experiencias muy distintas.','Un día cambias de autobús. Cuando vuelves a tu línea, el conductor te pregunta si has estado de viaje.','¿Quién se daría cuenta de tu ausencia?'],
+9:['Juicio','Una palabra en el margen','El giro «se forman» sugiere que una opinión tiene una historia, aunque llegue a parecer instantánea.','Podemos heredar la forma de juzgar una escena mucho antes de vivirla.','Al leer una corrección en tinta roja, recuerdas por un segundo el pupitre donde aprendiste a temerla.','¿De quién aprendiste a leer ese gesto?'],
+10:['Azar','El gusto de los demás','«A tu gusto» coloca una sola preferencia frente a todo lo que puede ocurrir. ¿Cuántas otras faltan?','Un plan compartido puede salir mal para quien lo propuso y muy bien para alguien que calló.','La lluvia cancela el paseo familiar. Al quedarse en casa, tu abuelo saca por fin el álbum que quería mostrarte.','¿Qué se abrió para otra persona?'],
+11:['Libertad','Decidir en compañía','«Estorba» se repite en las dos mitades. El cuerpo y la voluntad comparten al menos ese verbo.','La capacidad de elegir también depende del espacio que dejan los demás. Acompañar requiere saber preguntar.','Junto a una cama, alguien aparta la silla y espera a que su amiga diga si quiere hablar o dormir.','¿Cómo dejas sitio a la decisión ajena?'],
+12:['Vínculos','El precio de una palabra breve','El consejo permite hablar cuando algo es necesario. Queda pendiente saber quién decide esa necesidad.','El silencio tiene efectos distintos según quién tenga la palabra. A veces una frase breve protege a quien quedó solo.','En una reunión se atribuye una idea a la persona equivocada. Bastan dos segundos para nombrar a su autora.','¿Cuándo hizo falta que hablaras?'],
+13:['Carácter','La conducta de mañana','«Empieza» sitúa la decisión antes de la escena que la pondrá a prueba.','Elegir una conducta cuando estamos tranquilos puede ofrecernos una salida en mitad de la presión del grupo.','Antes de la cena decides qué dirás si alguien vuelve a contar aquel secreto como si fuera un chiste.','¿Qué respuesta te gustaría tener preparada?'],
+14:['Mirada','Un minuto más ante el abismo','El peligro tiene una medida de tiempo. Nietzsche escribe «largo tiempo» y deja el reloj en nuestras manos.','La curiosidad suele avisar que empieza. Cuesta más reconocer el momento en que ha dejado de servirnos.','Buscabas entender una noticia. Media hora después, sigues leyendo comentarios idénticos.','¿Qué señal te invita a apartar la vista?'],
+15:['Vínculos','La deuda de un regalo','«Por amor» intenta decir de dónde sale una acción. Queda por escuchar a quien la recibe.','Un regalo puede expresar cariño y al mismo tiempo llevar escondida una expectativa de obediencia.','Te ofrecen pagar un viaje con una condición que nadie menciona hasta que llegan los boletos.','¿Qué libertad deja tu forma de dar?'],
+16:['Carácter','El enemigo en el diccionario','La palabra «monstruos» ya ha convertido al adversario en algo distinto de una persona.','El contagio puede empezar en el lenguaje. Hay nombres que vuelven demasiado fácil justificar un daño.','En el chat de amigos, un apodo ocupa el lugar de un nombre. Con cada repetición se vuelve más fácil insultar.','¿Qué nombre devolverías a la conversación?'],
+17:['Libertad','¿Quién firma el permiso?','La frase repite «poseerlo». El talento sigue en las mismas manos antes y después del permiso.','La aprobación puede abrir una puerta real. Confundir esa llave con la capacidad de crear le entrega demasiado poder al jurado.','Un concurso rechaza tu cuento. Esa noche una lectora te pregunta qué le pasó después al personaje.','¿Qué prueba de tu talento quedó fuera del acta?'],
+18:['Escritura','Cuando la vida toma apuntes','El poeta aparece a la vez como quien vive y quien saca provecho de lo vivido.','Convertir una tarde en material para un poema puede cambiar la manera de estar presente en ella.','Una amiga te cuenta una pena. Encuentras una frase preciosa y por un instante pierdes el hilo de lo que dice.','¿Cuándo conviene cerrar la libreta?'],
+19:['Libertad','La decisión antes del bosque','«Porque quería» cuenta algo que existía antes de que Thoreau llegara a los árboles.','Podemos imitar el viaje entero y dejar intactas las costumbres que nos impedían elegir.','En la cabaña hay cobertura. Antes de abrir la maleta ya respondiste cuatro correos de trabajo.','¿Qué hábito se iría contigo al bosque?'],
+20:['Soledad','Una cita sin anfitrión','«Encontré» describe un descubrimiento. La soledad aparece en el camino como una persona inesperada.','El primer rato a solas puede ser incómodo. Quizá a esta compañía también haya que conocerla poco a poco.','Vas al cine sin acordar la película con nadie. A la salida tardas un poco en saber qué te pareció.','¿Qué elegiste al quedarte a solas?'],
+21:['Soledad','El umbral de una idea','«Esté donde esté» lleva la soledad a sitios donde sería difícil encontrar silencio.','Una idea puede necesitar intimidad antes de soportar la mirada de otros. Contarla demasiado pronto a veces la cambia.','Tienes el comienzo de un proyecto. En la comida te piden explicarlo y decides reservarlo un día más.','¿Qué idea necesita todavía un poco de sombra?'],
+22:['Vínculos','El cuarto y la calle','«Salimos» y «nos quedamos» nombran dos movimientos. Ninguno garantiza que vaya a producirse un encuentro.','Salir en busca de compañía trae consigo una expectativa. Cuando falla, la distancia se siente por partida doble.','Vuelves de una fiesta con ganas de conversar. En tu cuarto encuentras una carta que habías dejado sin abrir.','¿Qué compañía te esperaba en casa?'],
+23:['Tiempo','La etiqueta que falta','«Dar a cambio» obliga a imaginar las dos manos de una compra. Una recibe un objeto. La otra entrega tiempo.','Quien paga el precio y quien dedica las horas a cuidar lo comprado pueden ser personas distintas.','La familia compra una mesa enorme. Cada domingo una sola persona la limpia, la sirve y la recoge.','¿Quién aporta las horas que faltan en la cuenta?'],
+24:['Escritura','Una frase sin salida de emergencia','«Era» habla del sueño en pasado. El relato se queda con todo el tiempo que todavía falta por vivir.','Kafka hace un pacto extraño con quien lee. Podemos dudar de la explicación y seguir pendientes de lo que sucederá después.','Cuenta algo increíble con el mismo tono que usarías para pedir la sal. Observa cuándo empieza a escucharte la mesa.','¿Qué le crees a una voz tranquila?'],
+25:['Vínculos','¿Quién escucha a quién?','Gregorio escucha la música. Mientras tanto, el lector intenta escuchar lo que Gregorio ya no puede decir.','La pregunta vuelve incómodo un criterio muy humano. ¿Por qué haría falta compartir nuestro gusto para merecer cuidado?','Dos personas oyen la misma pieza. Una llora y la otra espera en silencio hasta que pueda acompañarla a casa.','¿A quién cuidas sin llegar a entenderlo?'],
+26:['Deseo','El camino antes del alimento','Lo que parece revelarse es un camino. El alimento permanece sin nombre y a distancia.','Tal vez reconozcamos un deseo por la dirección en que nos pone en marcha mucho antes de entenderlo.','En una ciudad desconocida sigues el eco de un ensayo. Al doblar la esquina descubres que llevas diez minutos sonriendo.','¿Qué sonido te haría cambiar de rumbo?'],
+27:['Mirada','La firma que desaparece','«Ocultar» requiere la intervención de alguien. Hasta el intento de desaparecer deja una huella de autor.','La mano que elige qué retirar también da forma a lo que vemos. Un hueco puede ser una decisión estética.','En una fotografía familiar, quien tomó la imagen solo aparece como una sombra al pie de la mesa.','¿Qué presencia descubres en una ausencia?'],
+28:['Juicio','La crítica escrita hace años','Llamar autobiografía a una crítica le añade algo inesperado. También ella puede envejecer con su autor.','Volver a una reseña antigua permite conocer a dos lectores de una misma obra. Ambos llevan tu nombre.','Un personaje que te impacientaba a los veinte años te resulta ahora el único que pide algo razonable.','¿A quién juzgarías de otra forma hoy?'],
+29:['Juicio','El último punto de Wilde','Después de repartir los libros en dos grupos, Wilde añade una frase más para pedir que termine la conversación.','Tal vez el cierre sea una provocación. Basta poner dos traducciones juntas para que vuelva la discusión sobre la escritura.','En una versión alguien atraviesa una puerta. En otra se cuela por ella. Ahora sospechas de sus intenciones.','¿Qué verbo cambió tu juicio del personaje?'],
+30:['Escritura','La diferencia entre poder y querer','«Puede» deja abierta la decisión. El artista conserva la libertad de reservarse incluso lo que sabe expresar.','Una obra también toma forma al elegir dónde detenerse. Hay finales que confían parte de su trabajo al lector.','El cuento termina justo antes de que se abra el sobre. Al cerrar el libro ya imaginaste tres cartas distintas.','¿Qué final completaste tú?'],
+31:['Escritura','El deseo de quien mira','La frase habla de lo que desea el artista. Sobre el deseo del público guarda silencio.','A veces acudimos a una obra buscando pruebas de algo que ya creemos. Eso puede hacernos pasar de largo ante su rareza.','Fuiste a ver una película para darle la razón a un amigo. Sales pensando en un personaje del fondo.','¿Qué detalle te desvió de tu argumento?'],
+32:['Deseo','Un domingo demasiado largo','La palabra «enemigos» pone juntos un dolor reconocible y una tarde en la que parece que nada ocurre.','El aburrimiento puede revelar lo difícil que resulta habitar un tiempo que por fin nos pertenece.','Cancelan el único compromiso del domingo. Antes de alegrarte, buscas algo urgente que hacer.','¿Qué harías si dejaras la tarde vacía?'],
+33:['Deseo','La fuerza del péndulo','«Más o menos violenta» introduce una diferencia decisiva. La oscilación admite intensidades.','Quizá una vida más habitable empiece por notar qué agranda el vaivén entre la urgencia de obtener y el cansancio de tener.','Cada vez que aparece un modelo nuevo, tu teléfono parece más lento. Ayer funcionaba perfectamente.','¿Qué empuja tu péndulo?'],
+34:['Azar','El surco que otro sigue','Un surco puede guiar al caminante siguiente aunque quien lo abrió caminara sin rumbo.','Lo fortuito de una vida puede convertirse en una posibilidad concreta para otra persona.','Te equivocaste de salón y encontraste un taller de dibujo. Años después llevas allí a tu hija.','¿Qué accidente tuyo se volvió camino para alguien?'],
+35:['Juicio','El nombre de una pérdida','El ladrón del verso se lleva algo que solo existía en el futuro. Una esperanza también puede tener dueño.','Tras una decepción queda a veces una escena que habíamos ensayado mucho y que ahora nadie va a vivir.','Guardaste una entrada para el día en que volvieran a hablarse. Al vencer la fecha, aún cuesta tirar el papel.','¿Qué futuro imaginado te costó soltar?'],
+36:['Mirada','El cansancio de los ojos','«Hartos» introduce la idea de exceso. Los ojos pudieron llenarse de imágenes y seguir hambrientos de atención.','Tal vez recordar una sola imagen exija renunciar durante unos segundos a todas las siguientes.','Al final del museo recuerdas el banco donde descansaste y apenas distingues los últimos veinte cuadros.','¿Ante qué imagen te quedarías más tiempo?'],
+37:['Memoria','El futuro de una copa rota','El poema salta de un cristal que se rompe a todos los sorbos que ya nadie podrá tomar en él.','Hay pérdidas pequeñas que duelen por la interrupción de un ritual. Lo que echamos de menos iba a repetirse mañana.','En una casa nueva buscas a oscuras el interruptor de antes. La mano recuerda un cuarto que ya dejaste.','¿Qué costumbre conserva tu cuerpo?'],
+38:['Tiempo','El oficio de pasar','El verso cambia «pasar» por «haciendo». Mientras algo se pierde de vista, alguien sigue trabajando.','Un gesto puede tener sentido aunque nadie conserve su rastro. Su valor ocurrió durante el trayecto.','Un vecino aparta las ramas de la banqueta antes de que salga el sol. Los niños pasan sin detenerse.','¿Qué trabajo agradeces aunque nunca lo veas?'],
+39:['Atención','La pausa antes de escuchar','«Me paro» interrumpe el movimiento del verso. El oído necesita una decisión que también involucra al cuerpo.','Elegir una voz entre muchas implica abandonar por un momento la ilusión de poder atenderlas todas.','Un niño empieza a contarte algo desde la puerta. Apagas el agua del fregadero y vuelve a empezar.','¿Qué ruido apagarías para escuchar mejor?'],
+40:['Memoria','Un reloj hecho de agua','La lluvia se oye contra algo. Los cristales convierten un cambio del tiempo en un sonido de interior.','Un mismo ritmo puede acompañar el tedio de quien espera salir y la calma de quien acaba de llegar.','En la parada alguien cuenta los minutos. Al otro lado del vidrio, una persona acerca una silla a la ventana.','¿Desde qué lado del cristal recuerdas la lluvia?'],
+41:['Libertad','Lo que cuesta un don','«Preciosos» acerca la libertad al lenguaje del valor. «Dones» la aparta por un momento del mercado.','Una libertad recibida puede depender del esfuerzo de personas cuyos nombres apenas conocemos.','Abres un libro que tu abuela tuvo que pedir prestado a escondidas. Ahora está en la mesa de novedades.','¿Qué libertad tuya tiene una historia familiar?'],
+42:['Memoria','El derecho a olvidar un nombre','«No quiero» permite imaginar que el nombre sigue perfectamente al alcance del narrador.','Guardar un detalle puede ser una manera de proteger a alguien. También puede ser una manera de adueñarse del relato.','En una historia familiar todos recuerdan la broma. Al preguntar quién la hizo, cada persona mira a otra.','¿Quién decide qué se recuerda en tu familia?'],
+43:['Juicio','Una medida para el lector','«Alguna» permite que una sola página incline la balanza. El libro conserva todos sus defectos.','Ser capaz de señalar un mérito concreto en un libro irritante dice algo de la paciencia con que leemos.','En el margen escribiste veinte objeciones. Entre ellas hay una frase rodeada dos veces con lápiz.','¿Qué subrayaste a pesar de todo?'],
+44:['Mirada','Conocerse en pasado','«Nunca» alcanza hacia atrás. Un descubrimiento de Elizabeth acaba de cambiar el sentido de varios recuerdos.','Al reevaluar un juicio podemos descubrir por qué nos resultaba tan agradable sostenerlo.','Relees un mensaje que en su día te pareció arrogante. Esta vez reconoces el miedo que había en tu propia respuesta.','¿Qué te convenía creer entonces?'],
+45:['Azar','Una certeza sobre el azar','Charlotte habla con una seguridad llamativa para defender que la felicidad depende de lo imprevisible.','Afirmar que todo depende de la suerte puede aliviar el peso de una elección. También puede ocultar las opciones que faltaban.','Dos amigas discuten dónde vivir. Solo una de ellas tiene dinero para mudarse si se equivoca.','¿Qué cambia cuando puedes volver a elegir?']
 }
-function readingPlan(quote){
-  const row=editorialReadings[quote.id-1];
+
+// Shared with the cloud runner. These identities are for the same passages,
+// not a fuzzy author / book match. Never merge different passages by theme.
+function comparableText(value){
+ return String(value||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
+}
+const passageVariants={
+ 2:['Mira hacia adentro. En tu interior está la fuente del bien'],
+ 6:['Un minuto entero de dicha; ¿acaso es poco para toda la vida de un hombre?']
+}
+function usesPassage(p,q){
+ if(p.quoteId==='codex:'+q.id||p.qid===q.id||p.referenceQid===q.id)return true
+ if(!q.author||comparableText(p.author)!==comparableText(q.author))return false
+ const text=' '+comparableText(p.caption)+' '
+ return [q.text,...(passageVariants[q.id]||[])].some(v=>v&&text.includes(' '+comparableText(v)+' '))
+}
+function validateReading(notes){
+ if(notes?.length!==5||notes.some(t=>typeof t!=='string'||t.trim().length<8)||!notes[4].endsWith('?'))throw Error('Lectura incompleta.')
+ const words=notes.map(v=>new Set(comparableText(v).split(' ')))
+ for(let i=0;i<words.length;i++)for(let j=0;j<i;j++){
+  const common=[...words[i]].filter(w=>words[j].has(w)).length
+  if(2*common/(words[i].size+words[j].size)>.85)throw Error('La lectura repite una lámina.')
+ }
+ return notes
+}
+function themeOf(qid){return contrapuntos[qid]?.[0]}
+function recentDiversity(available,recent,counts){
+ const themes=recent.slice(0,3).map(p=>p.theme||themeOf(p.qid))
+ const authors=recent.slice(0,6).map(p=>p.author)
+ const score=q=>[
+  Number(authors[0]===q.author),
+  Number(themes[0]===themeOf(q.id)),
+  Number(authors.slice(0,3).includes(q.author)),
+  Number(themes.includes(themeOf(q.id))),
+  authors.filter(a=>a===q.author).length,
+  counts.get(q.author)||0,
+  q.id
+ ]
+ const ranked=available.map(q=>({q,score:score(q)}))
+ return ranked.sort((a,b)=>{
+  for(let i=0;i<a.score.length;i++)if(a.score[i]!==b.score[i])return a.score[i]-b.score[i]
+  return 0
+ })[0]?.q
+}
+// END shared editorial policy
+function readingHistory(history,queue,quotes){
+  const queued=new Map(queue.map(p=>[p.id,p]));
+  const confirmed=new Map();
+  for(const p of [...queue,...history]){
+    if(p.externalMediaId)confirmed.set(p.id||p.externalMediaId,{...queued.get(p.id),...p});
+  }
+  return [...confirmed.values()].sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt)).map(p=>({
+    ...p,qid:quotes.find(q=>usesPassage(p,q))?.id,theme:p.editorialDesign?.theme
+  }));
+}
+function chooseReading(quotes,history,queue){
+  const rows=readingHistory(history,queue,quotes);
+  const available=quotes.filter(q=>!queue.some(p=>p.status==='pending'&&usesPassage(p,q)));
+  if(!available.length)throw Error('Todas las citas están reservadas.');
+  const counts=new Map(),visits=new Map();
+  for(const p of rows){
+    counts.set(p.author,(counts.get(p.author)||0)+1);
+    if(p.qid)visits.set(p.qid,(visits.get(p.qid)||0)+1);
+  }
+  // Finish each complete rotation. Do not repeat the last passages across a cycle boundary.
+  const min=Math.min(...available.map(q=>visits.get(q.id)||0));
+  const cycle=available.filter(q=>(visits.get(q.id)||0)===min);
+  const rested=cycle.filter(q=>!rows.slice(0,12).some(p=>p.qid===q.id));
+  return recentDiversity(rested.length?rested:cycle,rows,counts);
+}
+function angleFor(quote,history,queue){
+  const previous=readingHistory(history,queue,[quote]).find(p=>p.qid===quote.id);
+  return previous?(previous.editorialDesign?.angle===1?0:1):quote.id%2;
+}
+function readingPlan(quote,angle=0){
+  const row=angle===1?contrapuntos[quote.id].slice(1):editorialReadings[quote.id-1];
+  validateReading(row);
   const signature=createHash('sha256').update(JSON.stringify([quote.text,quote.author,quote.work,quote.ref])).digest('hex');
   if(editorialFingerprints[quote.id-1]!==signature)throw Error('La lectura corresponde a otra edición de la cita.');
   if(!row||row.length!==5||row.some(text=>!text.trim())||new Set(row).size!==row.length) {
@@ -376,13 +503,20 @@ async function printEditionPage(page, svg, outputPath, format, printPage) {
   if(!height)throw Error('Formato editorial inesperado.');
   await page.setViewportSize({width:1080,height:Number(height)});
   await page.setContent(printPage(svg),{waitUntil:'load',timeout:12000});
-  const geometry=await page.evaluate(()=>{
+  const geometry=await page.evaluate(async()=>{
     const scene=document.querySelector('svg');
     const letters=[...scene.querySelectorAll('[data-px]')];
     const floor=scene.viewBox.baseVal.height;
-    return letters.length>=3&&letters.every(node=>{
-      const box=node.getBBox();
-      return Number(node.dataset.px)>=26&&box.x>=66&&box.y>=52
+    for(const img of scene.querySelectorAll('image')){
+      const bitmap=new Image();bitmap.src=img.getAttribute('href');await bitmap.decode();
+      if(!bitmap.naturalWidth||!bitmap.naturalHeight)return false;
+    }
+    const boxes=letters.map(node=>node.getBBox());
+    return letters.length>=3&&letters.every((node,i)=>{
+      const box=boxes[i];
+      const collision=boxes.slice(i+1).some(other=>other.x+other.width>box.x&&box.x+box.width>other.x&&
+        other.y+other.height>box.y&&box.y+box.height>other.y);
+      return !collision&&box.width>0&&box.height>0&&Number(node.dataset.px)>=26&&box.x>=66&&box.y>=52
         &&box.x+box.width<=1016&&box.y+box.height<floor-50;
     });
   });
@@ -393,7 +527,7 @@ async function printEditionPage(page, svg, outputPath, format, printPage) {
 async function generateAutonomousCloudPost(slot, history, queue) {
   const quotes = readJsonSafe(QUOTES_FILE, []);
 
-  if (!Array.isArray(quotes) || !quotes.length || quotes.some((entry) =>
+  if (!Array.isArray(quotes) || quotes.length!==editorialFingerprints.length || new Set(quotes.map(q=>q?.id)).size!==quotes.length || quotes.some((entry) =>
     !Number.isSafeInteger(entry?.id) ||
     !['text', 'author', 'work', 'original', 'ref', 'translation', 'source'].every(
       (field) => typeof entry[field] === 'string' && entry[field].trim(),
@@ -402,9 +536,11 @@ async function generateAutonomousCloudPost(slot, history, queue) {
     throw new Error('Falta un corpus cotejado válido en data/codex-corpus.json.');
   }
 
+  for(const q of quotes){readingPlan(q);readingPlan(q,1);}
   const quote = chooseReading(quotes,history,queue);
 
-  const reading = readingPlan(quote);
+  const angle=angleFor(quote,history,queue);
+  const reading = readingPlan(quote,angle);
   const quoteWork = `${quote.work} · ${quote.ref}`;
   const sourceLine = `Fuente · ${quote.author}, ${quoteWork} · ${quote.translation} · ${quote.source}`;
   const { buildEdition, printPage } = await import('./editorial-atlas.mjs');
@@ -512,7 +648,7 @@ async function generateAutonomousCloudPost(slot, history, queue) {
     status: 'pending',
     addedAt: new Date().toISOString(),
     generatedInCloud: true,
-    editorialDesign: {style:plan.style,scene:plan.scene,version:3},
+    editorialDesign: {style:plan.style,scene:plan.scene,version:4,angle,theme:themeOf(quote.id)},
   };
 }
 
@@ -612,11 +748,13 @@ async function main() {
 
   const queue = JSON.parse(fs.readFileSync(QUEUE_FILE, 'utf8'));
   const history = JSON.parse(fs.readFileSync(HISTORY_FILE, 'utf8'));
-  const requestedId = standby ? '' : rawId;
+  if(!Array.isArray(queue)||!Array.isArray(history))throw Error('Cola o historial incorrecto.');
+  const request=manualRequest(standby?'':rawId);
+  const requestedId=request.id;
   if (requestedId && (automatic || FORCE_GENERATE)) {
     throw new Error('La publicación inmediata requiere un ID y una ejecución manual específica.');
   }
-  if (!requestedId && automatic && alreadyPublishedSlot(history, slot, slotDate)) {
+  if (!requestedId && !DRY_RUN && alreadyPublishedSlot([...history,...queue], slot, slotDate)) {
     console.log(`[TURNO YA ATENDIDO] ${slotDate} · ${slot}`);
     return;
   }
@@ -629,6 +767,7 @@ async function main() {
       console.log(`[YA PUBLICADO] ${requestedId}`);
       return;
     }
+    if (queue.filter(x=>x.id===requestedId).length!==1||request.digest&&request.digest!==itemDigest(selectedItem))throw Error('Cambió la versión solicitada.');
     if (!selectedItem || selectedItem.status !== 'pending') {
       throw new Error(`La pieza solicitada no está disponible: ${requestedId}`);
     }
@@ -645,28 +784,23 @@ async function main() {
   }
 
   validateItem(selectedItem);
-  if (fromQueue && !DRY_RUN) {
-    await verifyRecentFeed(selectedItem, standby);
+  if (!DRY_RUN||fromQueue) {
     const urls=[...selectedItem.mediaUrls, ...(selectedItem.storyUrl?[selectedItem.storyUrl]:[])];
     const files=await Promise.all(urls.map(url=>readWithBackoff(url,{method:'HEAD',redirect:'follow'})));
     if(files.some(result=>!result.ok || result.headers.get('Content-Length')==='0')) {
       throw Error('Falta un archivo de la pieza. Se conserva en la cola.');
     }
+    console.log('[ARCHIVOS]',files.length,'accesibles');
+    await verifyRecentFeed(selectedItem, standby);
+  }
+  // Check main again after rendering and downloads. Do not publish an obsolete checkout.
+  if (process.env.GITHUB_ACTIONS==='true') {
+    const local=String((await execFileAsync('git',['rev-parse','HEAD'])).stdout).trim();
+    const current=await readWithBackoff('https://api.github.com/repos/'+GITHUB_REPO+'/git/ref/heads/main',
+      {headers:{Authorization:'Bearer '+GITHUB_TOKEN,Accept:'application/vnd.github+json'},redirect:'error'});
+    if(!current.ok||(await current.json()).object?.sha!==local)throw Error('La cola cambió antes de enviar. Revisa la actividad.');
   }
   if (DRY_RUN) {
-    // Verify all remote HTTPS Release URLs return 200 OK
-    for (const u of selectedItem.mediaUrls) {
-      if (u.startsWith('https://')) {
-        const head = await readWithBackoff(u, { method: 'HEAD', redirect: 'follow' });
-        console.log(`[DRY_RUN] Verificación URL (${head.status}): ${u.split('/').pop()}`);
-        if (!head.ok) throw new Error(`Asset inaccesible (${head.status}): ${u}`);
-      }
-    }
-    if (selectedItem.storyUrl && selectedItem.storyUrl.startsWith('https://')) {
-      const headS = await readWithBackoff(selectedItem.storyUrl, { method: 'HEAD', redirect: 'follow' });
-      console.log(`[DRY_RUN] Verificación Story 9:16 (${headS.status}): ${selectedItem.storyUrl.split('/').pop()}`);
-      if (!headS.ok) throw new Error(`Story inaccesible (${headS.status}): ${selectedItem.storyUrl}`);
-    }
     console.log(`[DRY_RUN EXITOSO] Listo para publicar automáticamente en @${acct.username}: "${selectedItem.title}"`);
     return;
   }
@@ -676,6 +810,7 @@ async function main() {
     title: selectedItem.title, author: selectedItem.author, kind: selectedItem.kind,
     slot: requestedId ? 'immediate' : slot, slotDate,
     generatedInCloud: Boolean(selectedItem.generatedInCloud),
+    ...(!fromQueue ? {caption:selectedItem.caption,mediaUrls:selectedItem.mediaUrls,storyUrl:selectedItem.storyUrl} : {}),
     ...(selectedItem.editorialDesign ? {editorialDesign:selectedItem.editorialDesign} : {}),
     trigger: standby ? 'standby' : automaticCron ? 'schedule' : 'manual',
     runId: process.env.GITHUB_RUN_ID || null,
@@ -696,7 +831,8 @@ async function main() {
     writeJson(HISTORY_FILE, history);
     if (fromQueue) {
       Object.assign(selectedItem, {
-        status:'published',publishedAt:entry.publishedAt,externalMediaId:entry.externalMediaId,
+        status:'published',slot:entry.slot,slotDate:entry.slotDate,runId:entry.runId,trigger:entry.trigger,
+        publishedAt:entry.publishedAt,externalMediaId:entry.externalMediaId,
         permalink:entry.permalink,storyMediaId:entry.storyMediaId,
       });
       writeJson(QUEUE_FILE, queue);
