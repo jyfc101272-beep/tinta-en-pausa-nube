@@ -229,11 +229,19 @@
       "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q11-autor-viktor-frankl-r39f-lectura-6-e7a4404acce4c6.jpg"
     ],
     "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q11-autor-viktor-frankl-r39f-lectura-7-9559026c9d8d2c.jpg",
-    "status": "pending",
+    "status": "confirming",
     "publishedAt": null,
     "externalMediaId": null,
     "permalink": null,
-    "addedAt": "2026-12-29T01:49:33.367Z"
+    "addedAt": "2026-12-29T01:49:33.367Z",
+    "slot": "midday",
+    "slotDate": "2027-01-01",
+    "runId": "53200383012",
+    "trigger": "standby",
+    "attemptedAt": "2027-01-01T21:13:17.642Z",
+    "storyMediaId": null,
+    "storyStatus": "waiting",
+    "recovered": null
   },
   {
     "id": "q12-profundo-albert-camus-el-esfuerz",

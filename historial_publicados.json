@@ -207,5 +207,41 @@
     "seen": null,
     "storyStatus": "published",
     "recovered": false
+  },
+  {
+    "id": "q11-autor-viktor-frankl-r39f",
+    "quoteId": null,
+    "title": "Viktor Frankl — La vida que empieza fuera del espejo",
+    "author": "Viktor Frankl",
+    "kind": "carousel",
+    "slot": "midday",
+    "slotDate": "2027-01-01",
+    "generatedInCloud": false,
+    "trigger": "standby",
+    "runId": "53200383012",
+    "externalMediaId": null,
+    "storyMediaId": null,
+    "permalink": null,
+    "publishedAt": null,
+    "status": "confirming",
+    "attemptedAt": "2027-01-01T21:13:17.642Z",
+    "captionKey": "ca34903d9a65a05ed2fc1445871eae50519d24988498b934d486527ad1487919",
+    "seen": [
+      "197bcd0e927c030038816471e0de8008ef0903e097a65f6200c4977f40e54368",
+      "0466061a9c56e998b61d5abb2180d3ae77581b0e0e29ae723b7ad7460d3ba262",
+      "9093bb32cd96aa8ba1b57d8daa12a385c7d7e67a16289a6bfe4a4d2c880b8b6f",
+      "5a4a9161635a988d3e76fa79ac8525d3a71b6fac3d9937ce834ed55a89c047ed",
+      "ac0c9842bed97cdb2881e44e93af11dc7b29b3fa1aa19a606f10a9118c5e3cc2",
+      "14ac715f4707d0907dda87d524e7fd5a6cc36272fde741bf50f20959da516a17",
+      "af6bf27524526e39489513edb84a558ebea47c0230ff38820ca193ea93fcf172",
+      "26eaa40a98137ce7ca4b2fdd002f4e71fd23c81ea7d40f5ea159eef76db4198d",
+      "3593a630c3757f3cde97bc2d930a2083eefa8813f277ca87043a9430afba69de",
+      "ae0ee149515778810328899823aeb81b042e3e4a6927a622f0eea6e7c92beea8",
+      "c85fc4c82403b1fef985fd0656fb19b4fe3437424043a59fd61c375a4203dfab",
+      "40f75dee1836c4953ffcf78eb83ff68601a9a8bca4f75421b6440c03b305edf7",
+      "973173d04aff13afed5936ee928914df977110996ab2ffc8ae8801fe9a3ecf7f",
+      "cffec8802e2a4196fa4a0b48a620d487733c5b42ccc430f805d69eab99b1eabd"
+    ],
+    "storyStatus": "waiting"
   }
 ]
