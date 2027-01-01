@@ -83,7 +83,7 @@ function automaticSlotDate(date, slot, cron) {
 }
 
 function alreadyPublishedSlot(history, slot, slotDate) {
-  return history.some((entry) => entry.externalMediaId && entry.slot === slot &&
+  return history.some((entry) => (entry.externalMediaId || entry.status==='confirming') && entry.slot === slot &&
     (entry.slotDate || (entry.publishedAt && mexicoClock(new Date(entry.publishedAt))[0])) === slotDate);
 }
 
@@ -142,7 +142,7 @@ function standbyRequest(id, event, slot, now) {
   return { date, expected, digest, generate, due:slotStart(date,slot) };
 }
 function selectPending(queue, history, slot, standby) {
-  const published = new Set(history.filter(h => h.externalMediaId).map(h => h.id));
+  const published = new Set(history.filter(h => h.externalMediaId || h.status==='confirming').map(h => h.id));
   const pool = queue.filter(p => p.status === 'pending' && !p.externalMediaId && !p.immediateOnly && !published.has(p.id));
   const item = pool.find(p => p.preferredSlot === slot) || pool[0] || null;
   if (standby && (standby.generate ? !!item :
@@ -155,15 +155,15 @@ function selectPending(queue, history, slot, standby) {
 const comparable = value => String(value || '').normalize('NFC').replace(/\s+/g,' ').trim();
 async function verifyRecentFeed(item, standby) {
   if (!comparable(item.caption)) throw Error('La pieza no tiene texto para identificarla.');
-  const feed = await graphGet(IG_ID + '/media', { fields:'id,caption,permalink,timestamp',limit:'24' });
-  if (!Array.isArray(feed.data)) throw Error('No se pudo comprobar el historial de Instagram.');
-  if (feed.data.some(m => comparable(m.caption) === comparable(item.caption) &&
+  const feed = await readFeed();
+  if (feed.some(m => comparable(m.caption) === comparable(item.caption) &&
     (!Number.isFinite(Date.parse(m.timestamp)) || Date.now()-Date.parse(m.timestamp) < 48*3600000))) {
     throw Error('Instagram ya muestra esta pieza. Revisa los comprobantes antes de otro envío.');
   }
-  if (standby && feed.data.some(m => !Number.isFinite(Date.parse(m.timestamp)) || Date.parse(m.timestamp)>=standby.due || Date.now()-Date.parse(m.timestamp)<45*60000)) {
+  if (standby && feed.some(m => !Number.isFinite(Date.parse(m.timestamp)) || Date.parse(m.timestamp)>=standby.due || Date.now()-Date.parse(m.timestamp)<45*60000)) {
     throw Error('Hay otra publicación reciente. Se omite el respaldo.');
   }
+  return feed;
 }
 function validateItem(item) {
   if (!Array.isArray(item.mediaUrls) || !item.mediaUrls.length || !['single','carousel','reel'].includes(item.kind))
@@ -199,11 +199,14 @@ async function graphPost(endpoint, params) {
     if (v !== undefined && v !== null && v !== '') body.set(k, String(v));
   }
   body.set('access_token', META_TOKEN);
-  const res = await fetch(`${GRAPH_BASE}/${endpoint}`, { method: 'POST', body, signal:AbortSignal.timeout(45000) });
+  const res = await fetch(`${GRAPH_BASE}/${endpoint}`, { method: 'POST', body, redirect:'error', signal:AbortSignal.timeout(45000) });
   const data = await res.json();
   if (!res.ok || data.error) {
-    throw new Error(`Meta Graph POST /${endpoint} error (${res.status}): ${JSON.stringify(data.error || data)}`);
+    const failure=Error('Instagram rechazó la solicitud (HTTP '+res.status+').');
+    failure.rejected=!!data.error&&[400,401,403,404,422].includes(res.status)&&!data.error.is_transient;
+    throw failure;
   }
+  if(endpoint.endsWith('/media')&&!data.id)throw Error('Instagram no devolvió un contenedor válido.');
   return data;
 }
 
@@ -212,7 +215,7 @@ async function graphGet(endpoint, query = {}) {
   const res = await readWithBackoff(GRAPH_BASE + '/' + endpoint + '?' + qs.toString(), {headers:{Authorization:'Bearer '+META_TOKEN},redirect:'error'});
   const data = await res.json();
   if (!res.ok || data.error) {
-    throw new Error(`Meta Graph GET /${endpoint} error (${res.status}): ${JSON.stringify(data.error || data)}`);
+    throw Error('No se pudo consultar Instagram (HTTP '+res.status+').');
   }
   return data;
 }
@@ -224,7 +227,7 @@ async function waitForContainerReady(containerId, maxWaitMs = 150000) {
     const code = st.status_code;
     if (code === 'FINISHED' || code === 'PUBLISHED') return;
     if (code === 'ERROR' || code === 'EXPIRED') {
-      throw new Error(`Contenedor ${containerId} falló con estado ${code}: ${st.status || ''}`);
+      throw Error('Instagram no pudo preparar el archivo ('+code+').');
     }
     await sleep(3000);
   }
@@ -263,7 +266,7 @@ async function uploadToRelease(localPath, assetName, mimeType) {
     signal:AbortSignal.timeout(45000),redirect:'error',
   });
   if (!upRes.ok) {
-    throw new Error(`Error subiendo asset ${assetName} (${upRes.status}): ${await upRes.text()}`);
+    throw Error('No se pudo guardar una imagen (HTTP '+upRes.status+').');
   }
   const asset = await upRes.json();
   return asset.browser_download_url;
@@ -469,7 +472,7 @@ function readingHistory(history,queue,quotes){
 }
 function chooseReading(quotes,history,queue){
   const rows=readingHistory(history,queue,quotes);
-  const available=quotes.filter(q=>!queue.some(p=>p.status==='pending'&&usesPassage(p,q)));
+  const available=quotes.filter(q=>![...queue,...history].some(p=>['pending','confirming'].includes(p.status)&&usesPassage(p,q)));
   if(!available.length)throw Error('Todas las citas están reservadas.');
   const counts=new Map(),visits=new Map();
   for(const p of rows){
@@ -652,73 +655,141 @@ async function generateAutonomousCloudPost(slot, history, queue) {
   };
 }
 
-async function publishLiveToInstagram(item, checkpoint) {
-  let publishedMediaId = '';
-
-  if (item.kind === 'reel') {
-    const c = await graphPost(`${IG_ID}/media`, {
-      media_type: 'REELS',
-      video_url: item.mediaUrls[0],
-      caption: item.caption,
-      share_to_feed: 'true',
-    });
-    await waitForContainerReady(c.id, 180000);
-    const pub = await graphPost(`${IG_ID}/media_publish`, { creation_id: c.id });
-    publishedMediaId = pub.id;
-  } else if (item.kind === 'carousel' && item.mediaUrls.length >= 2) {
-    const childIds = [];
-    for (const url of item.mediaUrls) {
-      const child = await graphPost(`${IG_ID}/media`, {
-        image_url: url,
-        is_carousel_item: 'true',
-      });
-      await waitForContainerReady(child.id, 90000);
-      childIds.push(child.id);
+// Only the final publish call can make a feed post visible. Keep the container
+// creation separate so a failure here cannot claim a slot.
+async function prepareContainer(item) {
+  let c;
+  if (item.kind==='carousel') {
+    const children=[];
+    for (const image_url of item.mediaUrls) {
+      const child=await graphPost(IG_ID+'/media',{image_url,is_carousel_item:'true'});
+      await waitForContainerReady(child.id,90000);
+      children.push(child.id);
     }
-    const parent = await graphPost(`${IG_ID}/media`, {
-      media_type: 'CAROUSEL',
-      children: childIds.join(','),
-      caption: item.caption,
-    });
-    await waitForContainerReady(parent.id, 90000);
-    const pub = await graphPost(`${IG_ID}/media_publish`, { creation_id: parent.id });
-    publishedMediaId = pub.id;
+    c=await graphPost(IG_ID+'/media',{media_type:'CAROUSEL',children:children.join(','),caption:item.caption});
   } else {
-    const c = await graphPost(`${IG_ID}/media`, {
-      image_url: item.mediaUrls[0],
-      caption: item.caption,
-    });
-    await waitForContainerReady(c.id, 90000);
-    const pub = await graphPost(`${IG_ID}/media_publish`, { creation_id: c.id });
-    publishedMediaId = pub.id;
+    const file=item.kind==='reel'?{media_type:'REELS',video_url:item.mediaUrls[0],share_to_feed:'true'}:{image_url:item.mediaUrls[0]};
+    c=await graphPost(IG_ID+'/media',{...file,caption:item.caption});
   }
+  await waitForContainerReady(c.id,item.kind==='reel'?180000:90000);
+  return c.id;
+}
 
-  checkpoint(publishedMediaId);
-  let permalink = null;
+function recordAttempt(history,queue,entry) {
+  const idx=history.findIndex(row=>row.id===entry.id);
+  if(idx===-1)history.push(entry);else history[idx]=entry;
+  writeJson(HISTORY_FILE,history);
+  const item=queue.find(p=>p.id===entry.id);
+  if(!item)return;
+  if(entry.status==='rejected'){
+    Object.assign(item,{status:'pending',slot:null,slotDate:null,runId:null,trigger:null,attemptedAt:null,storyStatus:null});
+  }else{
+    const fields=['status','slot','slotDate','runId','trigger','attemptedAt','publishedAt','externalMediaId','permalink','storyMediaId','storyStatus','recovered'];
+    for(const key of fields)item[key]=entry[key]??null;
+  }
+  writeJson(QUEUE_FILE,queue);
+}
+
+async function persistReservation(){
+  if(process.env.GITHUB_ACTIONS!=='true')return;
+  // A fast-forward push is also a final compare-and-set after preparing the
+  // containers. An interrupted runner leaves a reservation, never a retry.
+  const files=['cola_nube.json','historial_publicados.json'];
   try {
-    const info = await graphGet(publishedMediaId, { fields: 'permalink' });
-    permalink = info.permalink || null;
+    await execFileAsync('git',['-c','user.name=Tinta en Pausa Bot','-c','user.email=bot@tinta-en-pausa.local','commit','--only','-m','Reservar el envío antes de contactar con Instagram','--',...files],{timeout:15000});
+    await execFileAsync('git',['push','origin','HEAD:main'],{timeout:30000});
   } catch {
-    // Non-fatal
+    // If the commit itself failed, the always() step must not push a false hold.
+    await execFileAsync('git',['restore','--source=HEAD','--staged','--worktree','--',...files],{timeout:10000}).catch(()=>{});
+    throw Error('No se pudo guardar la reserva en la nube. No se solicitó la publicación.');
   }
-
-  if(permalink)checkpoint(publishedMediaId,permalink);
-  let storyMediaId = null;
-  if (item.storyUrl) {
-    try {
-      const sc = await graphPost(`${IG_ID}/media`, {
-        media_type: 'STORIES',
-        image_url: item.storyUrl,
-      });
-      await waitForContainerReady(sc.id, 90000);
-      const sp = await graphPost(`${IG_ID}/media_publish`, { creation_id: sc.id });
-      storyMediaId = sp.id;
-    } catch (err) {
-      console.warn('[WARN] Historia compañera no publicada (feed sí se publicó):', err.message);
+}
+function captionKey(caption){return itemDigest(comparable(caption))}
+function confirmationCandidate(entry,feed,known){
+  const start=Date.parse(entry.attemptedAt);
+  if(!Number.isFinite(start)||!Array.isArray(feed))return;
+  const expected={carousel:'CAROUSEL_ALBUM',single:'IMAGE',reel:'VIDEO'}[entry.kind];
+  const possible=feed.filter(m=>m.id&&(!m.media_type||m.media_type===expected)&&captionKey(m.caption)===entry.captionKey&&
+    Date.parse(m.timestamp)>=start-5000&&Date.parse(m.timestamp)<=start+180000&&Date.parse(m.timestamp)<=Date.now()+5000);
+  if(possible.length!==1||known.has(String(possible[0].id))||entry.seen?.includes(itemDigest(String(possible[0].id))))return;
+  return possible[0];
+}
+function confirmEntry(entry,media,recovered=false){
+  entry.status='published';
+  entry.externalMediaId=String(media.id);
+  entry.publishedAt=recovered?new Date(media.timestamp).toISOString():new Date().toISOString();
+  entry.permalink=media.permalink||null;
+  entry.recovered=recovered;
+  entry.seen=null;
+}
+async function readFeed(){
+  const feed=await graphGet(IG_ID+'/media',{fields:'id,caption,permalink,timestamp,media_type',limit:'24'});
+  if(!Array.isArray(feed.data))throw Error('No se pudo comprobar el historial de Instagram.');
+  return feed.data;
+}
+async function reconcile(history,queue,focus){
+  const pending=history.filter(h=>h.status==='confirming'&&!h.externalMediaId&&
+    (focus?h===focus:Date.now()-Date.parse(h.attemptedAt)<48*3600000));
+  if(!pending.length)return;
+  const feed=await readFeed().catch(()=>null);
+  if(!feed)return;
+  const known=new Set([...queue,...history].filter(p=>p.externalMediaId).map(p=>String(p.externalMediaId)));
+  const matches=pending.map(h=>[h,confirmationCandidate(h,feed,known)]).filter(([,m])=>m);
+  for(const [entry,m] of matches){
+    if(matches.filter(([,x])=>x.id===m.id).length!==1)continue;
+    const queued=queue.find(p=>p.id===entry.id);
+    if(queued&&captionKey(queued.caption)!==entry.captionKey)continue;
+    confirmEntry(entry,m,true);
+    if(!focus&&entry.storyStatus==='waiting')entry.storyStatus='skipped';
+    recordAttempt(history,queue,entry);
+    console.log('[COMPROBANTE RECUPERADO]',entry.id);
+  }
+}
+async function publishLiveToInstagram(item,entry,history,queue,seen,beforeSend){
+  const container=await prepareContainer(item);
+  beforeSend();
+  const save=()=>recordAttempt(history,queue,entry);
+  Object.assign(entry,{status:'confirming',attemptedAt:new Date().toISOString(),captionKey:captionKey(item.caption),
+    seen:seen.filter(m=>m.id).map(m=>itemDigest(String(m.id))),storyStatus:item.storyUrl?'waiting':'none'});
+  save();
+  await persistReservation();
+  let pub;
+  try{
+    pub=await graphPost(IG_ID+'/media_publish',{creation_id:container});
+  }catch(err){
+    if(err.rejected){
+      entry.status='rejected';entry.storyStatus='skipped';entry.seen=null;save();
+      throw err;
     }
   }
-
-  return { publishedMediaId, permalink, storyMediaId };
+  if(pub?.id)confirmEntry(entry,pub);
+  else {
+    // Never resend a POST after a timeout, a 5xx, malformed JSON or a missing ID.
+    for(const delay of [2000,5000,10000]){
+      await sleep(delay);
+      await reconcile(history,queue,entry);
+      if(entry.externalMediaId)break;
+    }
+    if(!entry.externalMediaId)throw Error('Instagram no confirmó el envío. La pieza queda en verificación sin reenviar.');
+  }
+  save();
+  if(!entry.permalink){
+    const info=await graphGet(entry.externalMediaId,{fields:'permalink'}).catch(()=>null);
+    if(info?.permalink){entry.permalink=info.permalink;save()}
+  }
+  if(!item.storyUrl)return;
+  try{
+    const sc=await graphPost(IG_ID+'/media',{media_type:'STORIES',image_url:item.storyUrl});
+    await waitForContainerReady(sc.id,90000);
+    entry.storyStatus='confirming';
+    save();
+    const sp=await graphPost(IG_ID+'/media_publish',{creation_id:sc.id});
+    if(sp?.id){entry.storyMediaId=String(sp.id);entry.storyStatus='published'}
+  }catch(err){
+    if(entry.storyStatus!=='confirming'||err.rejected)entry.storyStatus='failed';
+  }
+  save();
+  if(!entry.storyMediaId)console.warn('[HISTORIA]',entry.storyStatus,'· Se conserva el comprobante de la publicación.');
 }
 
 async function main() {
@@ -749,12 +820,14 @@ async function main() {
   const queue = JSON.parse(fs.readFileSync(QUEUE_FILE, 'utf8'));
   const history = JSON.parse(fs.readFileSync(HISTORY_FILE, 'utf8'));
   if(!Array.isArray(queue)||!Array.isArray(history))throw Error('Cola o historial incorrecto.');
+  if(!DRY_RUN)await reconcile(history,queue);
   const request=manualRequest(standby?'':rawId);
   const requestedId=request.id;
   if (requestedId && (automatic || FORCE_GENERATE)) {
     throw new Error('La publicación inmediata requiere un ID y una ejecución manual específica.');
   }
   if (!requestedId && !DRY_RUN && alreadyPublishedSlot([...history,...queue], slot, slotDate)) {
+    if(history.some(h=>h.status==='confirming'&&h.slot===slot&&h.slotDate===slotDate))throw Error('Turno en verificación. Se bloqueó el reenvío.');
     console.log(`[TURNO YA ATENDIDO] ${slotDate} · ${slot}`);
     return;
   }
@@ -763,6 +836,7 @@ async function main() {
   let selectedItem = null;
   if (requestedId) {
     selectedItem = queue.find((x) => x.id === requestedId);
+    if([...history,...queue].some(p=>p.id===requestedId&&p.status==='confirming'))throw Error('En verificación. Se bloqueó el reenvío.');
     if (publishedIds.has(requestedId) || selectedItem?.externalMediaId || selectedItem?.status === 'published') {
       console.log(`[YA PUBLICADO] ${requestedId}`);
       return;
@@ -784,6 +858,8 @@ async function main() {
   }
 
   validateItem(selectedItem);
+  if(history.some(h=>h.status==='confirming'&&h.captionKey===captionKey(selectedItem.caption)))throw Error('Ya hay una publicación con ese texto en verificación.');
+  let seen=[];
   if (!DRY_RUN||fromQueue) {
     const urls=[...selectedItem.mediaUrls, ...(selectedItem.storyUrl?[selectedItem.storyUrl]:[])];
     const files=await Promise.all(urls.map(url=>readWithBackoff(url,{method:'HEAD',redirect:'follow'})));
@@ -791,7 +867,7 @@ async function main() {
       throw Error('Falta un archivo de la pieza. Se conserva en la cola.');
     }
     console.log('[ARCHIVOS]',files.length,'accesibles');
-    await verifyRecentFeed(selectedItem, standby);
+    seen=await verifyRecentFeed(selectedItem, standby);
   }
   // Check main again after rendering and downloads. Do not publish an obsolete checkout.
   if (process.env.GITHUB_ACTIONS==='true') {
@@ -816,36 +892,14 @@ async function main() {
     runId: process.env.GITHUB_RUN_ID || null,
     externalMediaId: null, storyMediaId:null, permalink:null, publishedAt:null,
   };
-  // Commit the receipt locally immediately after Meta accepts the feed, before
-  // resolving the link or publishing the companion story. The workflow persists
-  // these files in its always() step. A post request is never retried blindly.
-  const checkpoint = (mediaId, link=null, storyId=null) => {
-    if (!mediaId) throw Error('La plataforma no devolvió un comprobante.');
-    if (!entry.externalMediaId) {
-      entry.publishedAt = new Date().toISOString();
-      history.push(entry);
-    }
-    entry.externalMediaId = String(mediaId);
-    entry.permalink = link || entry.permalink;
-    entry.storyMediaId = storyId || entry.storyMediaId;
-    writeJson(HISTORY_FILE, history);
-    if (fromQueue) {
-      Object.assign(selectedItem, {
-        status:'published',slot:entry.slot,slotDate:entry.slotDate,runId:entry.runId,trigger:entry.trigger,
-        publishedAt:entry.publishedAt,externalMediaId:entry.externalMediaId,
-        permalink:entry.permalink,storyMediaId:entry.storyMediaId,
-      });
-      writeJson(QUEUE_FILE, queue);
-    }
-  };
-  if (standby) standbyRequest(rawId, process.env.GITHUB_EVENT_NAME, slot, Date.now());
-  const res = await publishLiveToInstagram(selectedItem, checkpoint);
-  checkpoint(res.publishedMediaId,res.permalink,res.storyMediaId);
+  await publishLiveToInstagram(selectedItem,entry,history,queue,seen,()=>{
+    if(standby)standbyRequest(rawId,process.env.GITHUB_EVENT_NAME,slot,Date.now());
+  });
   console.log('[PUBLICADO LIVE]',entry.trigger,entry.slotDate,entry.slot,entry.externalMediaId,entry.permalink || 'sin enlace');
 }
 
 
 main().catch((err) => {
-  console.error('[ERROR AUTOPILOTO 24/7]', err);
+  console.error('[ERROR AUTOPILOTO 24/7]', err instanceof SyntaxError?'Respuesta o archivo no válido.':err.message);
   process.exit(1);
 });
