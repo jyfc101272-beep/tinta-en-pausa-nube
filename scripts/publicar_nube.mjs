@@ -459,6 +459,25 @@ function recentDiversity(available,recent,counts){
   return 0
  })[0]?.q
 }
+// Ignore quoted material, author attribution, hashtags and source lines.
+// Compare uninterrupted phrases, not the mere presence of a topic.
+function editorialPhrases(row){
+ const source=row.slides?[row.slides[0]?.heading,...row.slides.slice(2).map(p=>p.body)]:
+   String(row.caption||'').replace(/«[^»]*»/gu,'\n').split(/\n+/).filter(s=>!s.includes('http')&&!s.includes('#')&&!s.includes(' · '))
+ const phrases=new Set()
+ for(const line of source){
+   const words=comparableText(line).split(' ')
+   for(let i=0;i<=words.length-6;i++)phrases.add(words.slice(i,i+6).join(' '))
+ }
+ return phrases
+}
+function preferAlternate(options,recent){
+ const previous=new Set()
+ for(const entry of recent.slice(0,40))for(const phrase of editorialPhrases(entry))previous.add(phrase)
+ if(!previous.size)return false
+ const cost=item=>[...editorialPhrases(item)].filter(phrase=>previous.has(phrase)).length
+ return cost(options[1])<cost(options[0])
+}
 // END shared editorial policy
 function readingHistory(history,queue,quotes){
   const queued=new Map(queue.map(p=>[p.id,p]));
@@ -486,8 +505,13 @@ function chooseReading(quotes,history,queue){
   return recentDiversity(rested.length?rested:cycle,rows,counts);
 }
 function angleFor(quote,history,queue){
-  const previous=readingHistory(history,queue,[quote]).find(p=>p.qid===quote.id);
-  return previous?(previous.editorialDesign?.angle===1?0:1):quote.id%2;
+  const confirmed=readingHistory(history,queue,[quote]);
+  const previous=confirmed.find(p=>p.qid===quote.id);
+  if(previous)return previous.editorialDesign?.angle===1?0:1;
+  const preferred=quote.id%2;
+  const recent=[...confirmed.slice(0,24),...queue.filter(p=>p.status==='pending'),...history.filter(p=>p.status==='confirming')];
+  const options=[preferred,1-preferred].map(angle=>({caption:Object.values(readingPlan(quote,angle)).join('\n')}));
+  return preferAlternate(options,recent)?1-preferred:preferred;
 }
 function readingPlan(quote,angle=0){
   const row=angle===1?contrapuntos[quote.id].slice(1):editorialReadings[quote.id-1];
