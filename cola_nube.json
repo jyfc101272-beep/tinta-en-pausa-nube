@@ -271,19 +271,19 @@
       "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q13-pessoa-heridas-batallas-evite_m1.jpg"
     ],
     "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q13-pessoa-heridas-batallas-evite_story.jpg",
-    "status": "confirming",
-    "publishedAt": null,
-    "externalMediaId": null,
-    "permalink": null,
+    "status": "published",
+    "publishedAt": "2027-01-01T14:09:16.709Z",
+    "externalMediaId": "18011616998794818",
+    "permalink": "https://www.instagram.com/p/Dhp-5CmlFc1/",
     "addedAt": "2026-12-29T01:49:34.223Z",
     "slot": "morning",
     "slotDate": "2027-01-01",
     "runId": "53149605708",
     "trigger": "standby",
     "attemptedAt": "2027-01-01T14:09:11.455Z",
-    "storyMediaId": null,
-    "storyStatus": "waiting",
-    "recovered": null
+    "storyMediaId": "18359470126281325",
+    "storyStatus": "published",
+    "recovered": false
   },
   {
     "id": "q14-profundo-jorge-luis-borges-siemp",
