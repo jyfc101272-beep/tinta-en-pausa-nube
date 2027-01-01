@@ -218,7 +218,7 @@ export function makeEdition(quote, reading, history, slot, artRequest) {
   const scene=artRequest?.scene??scenes.sort((a,b)=>sceneCost(a)-sceneCost(b))[0];
   if(!scenery[scene])throw Error('Paisaje fuera de catálogo.');
   const citation=quote.work+' · '+quote.ref;
-  const slides=[
+  const slides=reading.angle===2?reading.slides:[
     {eyebrow:quote.author,heading:reading.title,body:quote.work},
     {eyebrow:'El pasaje',body:'«'+quote.text+'»',work:citation},
     {eyebrow:'Dentro del pasaje',body:reading.detail},
@@ -226,10 +226,11 @@ export function makeEdition(quote, reading, history, slot, artRequest) {
     {eyebrow:'Una escena para pensarlo',body:reading.scene},
     {eyebrow:'Al margen',body:reading.question,work:citation},
   ];
+  if(slides[1].body!=='«'+quote.text+'»'||slides[1].work!==citation)throw Error('El pasaje no corresponde a la edición.');
   const text=slides.flatMap(s=>[s.heading,s.body,s.eyebrow,s.work]).filter(Boolean).join(' ').normalize('NFC');
   for(const char of new Set(text))if(!typefaces.book.glyphs[char]||!typefaces.sans.glyphs[char])throw Error('Carácter sin tipografía: '+char);
   if(new Set(slides.map(s=>s.body)).size!==6)throw Error('La edición tiene una lámina repetida.');
-  return {author:quote.author,work:quote.work,slides,style,scene,edition:4};
+  return {author:quote.author,work:quote.work,slides,style,scene,edition:4,angle:reading.angle??0};
 }
 
 export function buildEdition(quote,reading,history,slot,request) {
@@ -366,18 +367,19 @@ function artwork(item,index){
    small('0'+(index+1)+'   /   06',997,92,300,'end',fg,26)
    rule(83,153,914)
    if(cover){
+     const credit=item.angle===2?'RELATO ORIGINAL':item.author.toUpperCase()
      if(layout==='botanica'){
        branch(536,439,1.13)
-       small(item.author.toUpperCase(),540,727,890,'middle',accent,31)
+       small(credit,540,727,890,'middle',accent,31)
        block(hero,540,969,903,366,138)
      }else if(layout==='fotograma'){
        art+='<rect x="83" y="212" width="914" height="473" rx="8" fill="'+night+'"/>'
        for(const y of [226,651])for(let p=0;p<23;p++)art+='<rect x="'+(102+p*39)+'" y="'+y+'" width="18" height="19" rx="3" fill="'+paper+'"/>'
        image(photo,98,259,884,377)
-       small(item.author.toUpperCase(),85,755,900,'start',accent,30)
+       small(credit,85,755,900,'start',accent,30)
        block(hero,83,985,910,334,124,'start')
      }else if(layout==='paisaje'){
-       small(item.author.toUpperCase(),85,727,900,'start',gold,31)
+       small(credit,85,727,900,'start',gold,31)
        block(hero,83,970,914,371,135,'start')
      }else if(layout==='retrato_historico'||layout==='ventana'){
        const portrait=layout==='retrato_historico'
@@ -389,24 +391,24 @@ function artwork(item,index){
          defs.set('cut','<clipPath id="cut"><path d="M239 666V492a301 291 0 0 1 602 0v174Z"/></clipPath>')
          image(photo,239,201,602,488,'clip-path="url(#cut)"')
        }
-       small(item.author.toUpperCase(),540,777,904,'middle',accent,29)
+       small(credit,540,777,904,'middle',accent,29)
        block(hero,540,991,920,338,123)
      }else if(layout==='nostalgia_fotografica'){
        image(photo,83,201,914,438)
-       small(item.author.toUpperCase(),84,735,900,'start',accent,30)
+       small(credit,84,735,900,'start',accent,30)
        block(hero,83,978,914,365,127,'start')
      }else if(layout==='pliego'){
        art+='<rect x="83" y="206" width="8" height="876" fill="'+rust+'"/>'
        image(photo,659,225,338,374)
        rule(159,262,165)
-       small(item.author.toUpperCase(),157,424,466,'start',rust,30)
+       small(credit,157,424,466,'start',rust,30)
        block(hero,157,866,810,370,139,'start')
      }else if(layout==='tinta_nocturna'){
        orbit(540,422,.9)
-       small(item.author.toUpperCase(),540,738,900,'middle',accent,31)
+       small(credit,540,738,900,'middle',accent,31)
        block(hero,540,975,902,378,132)
      }else{
-       small(item.author.toUpperCase(),540,332,896,'middle',accent,32)
+       small(credit,540,332,896,'middle',accent,32)
        rule(488,421,104)
        block(hero,540,701,900,505,166)
        circle(540,1080,26,rust)
@@ -450,10 +452,10 @@ function artwork(item,index){
      rule(448,1032,184)
    }
    rule(83,1194,914)
-   const foot=cover?item.work:(slide.work||item.author)
+   const foot=cover?(item.angle===2?slide.body:item.work):(slide.work||item.author)
    block(foot,84,1263,cover?730:810,86,30,'start',fg,'sans',0,1.22)
    if(index<5)art+='<path d="M898 1263H991m-31 -25 31 25-31 25" stroke="'+accent+'" fill="none" stroke-width="3"/>'
    else circle(969,1263,13,accent)
  }
- return '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="'+h+'" viewBox="0 0 1080 '+h+'" role="img"><title>'+xml(item.author+' · '+(hero||slide.body))+'</title><defs>'+[...defs.values()].join('')+'</defs>'+art+'</svg>'
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="'+h+'" viewBox="0 0 1080 '+h+'" role="img"><title>'+xml((item.angle===2&&!story&&index!==1?'Tinta en Pausa':item.author)+' · '+(hero||slide.body))+'</title><defs>'+[...defs.values()].join('')+'</defs>'+art+'</svg>'
 }

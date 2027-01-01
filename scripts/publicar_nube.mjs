@@ -416,6 +416,70 @@ const contrapuntos={
 45:['Azar','Una certeza sobre el azar','Charlotte habla con una seguridad llamativa para defender que la felicidad depende de lo imprevisible.','Afirmar que todo depende de la suerte puede aliviar el peso de una elección. También puede ocultar las opciones que faltaban.','Dos amigas discuten dónde vivir. Solo una de ellas tiene dinero para mudarse si se equivoca.','¿Qué cambia cuando puedes volver a elegir?']
 }
 
+// Original fiction for Tinta en Pausa. Each entry is bound to one verified passage.
+// The quoted text is drawn exclusively from the corpus and printed on page two.
+const relatos={
+1:['Una casa en el andén','Alba llegó a la terminal con una maleta y tres horas de adelanto. En casa habían vuelto a discutir.','En la fila, un niño le pidió un dibujo. Ella empezó por una ventana, luego añadió un patio con limoneros.','A mitad del tercer árbol se dio cuenta de que llevaba un buen rato allí.','¿Qué lugar puedes visitar sin moverte?'],
+2:['La llave del taller','A Samuel le dijeron que su padre había dejado algo de valor en el taller. Revisó cada cajón.','Encontró una libreta de deudas. Al lado de veinte nombres, la misma palabra escrita a lápiz. Pagado.','Reconoció el suyo. Abrió el taller esa tarde y enseñó gratis a dos chicos a reparar bicicletas.','¿Dónde aprendiste a dar lo que sabes?'],
+3:['La fecha del estreno','A los sesenta y tres, Clara compró dos boletos para el recital que llevaba décadas prometiéndole a su hermana.','Su hermana miró el programa. Buscó el nombre de Clara entre los pianistas y luego entre los profesores.','Clara le señaló la última fila de la lista de principiantes. Había pedido tocar primero.','¿En qué te gustaría volver a ser principiante?'],
+4:['Bajo el mismo puente','La abuela fechaba las fotos por el nivel del agua. En la primera, al río apenas le cabía un reflejo.','En la siguiente, el agua ya rozaba el puente. Un muchacho en la orilla llevaba los zapatos de ella en la mano.','La última foto era mía. Supe quién la había tomado al reconocer dos sombras en el agua.','¿Quién aparece en tus recuerdos sin salir en la foto?'],
+5:['Antes de entregar el turno','El portero se jubilaba esa noche. Le quedaba una hora y una caja de objetos perdidos.','Había una bufanda roja sin reclamar desde hacía años. En la etiqueta quedaban dos iniciales bordadas.','Llamó al último departamento que le faltaba. Una mujer contestó que aún guardaba los guantes.','¿Qué encargo pequeño te importa terminar bien?'],
+6:['Once segundos en la cocina','En el teléfono de Inés quedaba una grabación de once segundos. Durante nueve solo se oía hervir el agua.','En los otros dos, su madre intentaba silbar y se echaba a reír. Inés la escuchaba siempre desde el principio.','Un día su hija puso la tetera. Las dos esperaron en silencio a que llegara la risa.','¿Qué momento breve contarías con todos sus detalles?'],
+7:['Cuando apagaron el estadio','Se fue la luz en pleno partido. Desde las gradas empezaron a gritar que les devolvieran el dinero.','Arriba, en la última fila, dos muchachos se dieron la mano por primera vez. Nadie alcanzaba a verlos.','Cincuenta años después, él seguía diciendo que aquella noche su equipo había ganado.','¿Qué noche recuerdas por algo que nadie más vio?'],
+8:['Los nombres del edificio','Durante siete años, en el buzón de Julia solo se leyó el número cuatro. Conocía a los vecinos por sus pasos.','El lunes apareció un papel bajo la puerta. Alguien preguntaba si podía regarle una planta. Firmaba el seis.','Julia devolvió el papel con una pregunta. ¿Cómo se llaman, tú y la planta?','¿Con quién te falta cruzar una primera frase?'],
+9:['El lugar del jurado','Elena vio a su profesor cerrar los ojos en mitad del concierto. Al bajar del escenario evitó cruzarse con él.','Días después encontró un sobre en su casillero. Dentro había un dibujo de la casa donde él había crecido.','Al pie del dibujo, una línea. Hacía treinta años que no lograba recordar el color de esa puerta.','¿A qué gesto le pusiste palabras demasiado pronto?'],
+10:['La ruta del domingo','El padre trazó en el mapa la ruta más corta al mar. Su hija, de siete años, dibujó un desvío en verde.','A cada curva insistía en que ya casi llegaban. Él paró el coche cuando la línea terminó frente a una cerca.','Del otro lado acababa de nacer un caballo. Esa fue la única foto del viaje que enmarcaron.','¿Qué desvío dejarías en manos de otra persona?'],
+11:['La voz de la directora','La directora del coro tuvo que pasar el invierno en casa. El grupo le enviaba los ensayos por correo.','Una tarde llegó una hoja de papel pautado. Todos los compases estaban vacíos, salvo una pausa escrita en rojo.','En el ensayo siguiente sostuvieron el silencio un poco más. Por fin se oyó respirar al coro entero.','¿Qué forma distinta puede tomar tu manera de participar?'],
+12:['Cuatro palabras en la pared','El rotulista pintó en el muro la historia completa de la panadería. Necesitó dos tardes y tres botes de pintura.','Al abrir el lunes vio a un niño contar monedas en la acera. El niño leyó la primera línea y siguió caminando.','Esa noche borró una esquina del mural y escribió más grande. Hay pan para ti.','¿Qué necesita saber quien está del otro lado?'],
+13:['La firma del domingo','Los domingos, el juez arbitraba partidos infantiles. En el barrio todos lo conocían por cobrar hasta la falta más pequeña.','En la final, el balón entró después de tocar una mano. El niño que había marcado era su hijo.','Cuando el juez llegó al área, el niño ya había puesto el balón en el lugar de la falta.','¿Qué ejemplo tuyo ha aprendido alguien en silencio?'],
+14:['El catálogo de las grietas','Le pagaban por fotografiar grietas antes de que una casa se viniera abajo. A fin de año llevaba tres mil.','El día de su boda pidió al fotógrafo que apartara a la familia de la pared del jardín.','En la foto todos miran a la cámara. Él sigue mirando la pared.','¿Qué has entrenado tanto la vista para encontrar?'],
+15:['El error de la cajera','La cajera oyó a su padre pedirle el precio de las peras. Desde que perdió la tienda, él evitaba aceptar regalos.','Ella pesó un kilo, puso dos en la bolsa y guardó en la caja la diferencia de su propio bolsillo.','Al llegar a casa encontró media bolsa de peras en la puerta. Su padre también había hecho cuentas.','¿Qué se juega en un regalo que alguien quiere devolver?'],
+16:['El nuevo capitán','Cada martes, el capitán del equipo le escondía los zapatos al último en llegar. A Tomás le tocó casi todo el año.','Al terminar la temporada le entregaron el brazalete a Tomás. El martes siguiente llegó tarde el portero.','Tomás tenía los zapatos en la mano cuando reconoció la risa que acababa de salirle de la boca.','¿Qué gesto de alguien que te hirió has reconocido en ti?'],
+17:['El permiso para cantar','Los vecinos conocían la voz de Teresa por el patio de luces. Los viernes le pedían otra canción desde la cocina.','Cuando anunció que cobraría entrada para su primer concierto, la mesa del domingo se quedó en silencio.','Su sobrina rompió el silencio con dos monedas. Quería el asiento que quedaba más cerca.','¿A quién todavía le pides permiso para tomarte en serio?'],
+18:['De quién era la lluvia','La poeta leyó en público un poema sobre la tarde en que su hermana se fue de casa. Le aplaudieron de pie.','En la puerta, su hermana le pidió que cambiara el color del vestido y el nombre del pueblo. La poeta aceptó.','Y la lluvia también, añadió ella. Quiero quedarme con algo de aquella tarde.','¿Qué parte de una historia compartida te pertenece contar?'],
+19:['Una hora sin cliente','El sastre apartó del calendario la primera hora de los jueves. Cuando alguien preguntaba, decía que ya tenía cliente.','Pasó un mes cortando una tela azul. Durante el segundo aprendió a abrir los ojales con la mano izquierda.','El primer jueves de abril salió del taller con un saco que le quedaba perfecto.','¿Para qué te reservarías una hora cada semana?'],
+20:['Una mesa junto al vidrio','Durante años, Rosa pidió la mesa más discreta cuando iba sola a comer. Llevaba un libro abierto desde la entrada.','Un día olvidó el libro. Por la ventana vio cómo un aprendiz acomodaba naranjas en el puesto de enfrente.','Al volver la semana siguiente pidió la mesa junto al vidrio. El libro se quedó en casa.','¿Qué disfrutas cuando ya te sientes a gusto a solas?'],
+21:['Los dos lados del banco','En el taller de relojería, el maestro y la aprendiz compartían un banco tan estrecho que se rozaban los codos.','Podían pasar la mañana entera sin decirse nada. Cada uno escuchaba una falla distinta bajo la lupa.','Al mediodía cambiaban de reloj. Casi siempre bastaban cinco minutos para encontrar lo que el otro buscaba.','¿En qué momento de tu trabajo agradeces una segunda mirada?'],
+22:['El abrigo de la fiesta','En la fiesta, Javier contó tres veces la historia que siempre hacía reír. Al acabar, nadie le preguntó cómo estaba.','Fue al cuarto de los abrigos. Allí, sentada en el suelo, una prima intentaba deshacer un nudo en un collar.','Se sentó a ayudarla. Cuando acabaron, ella dejó el collar en el suelo y le preguntó, muy despacio, cómo estaba.','¿Con quién puedes dejar de ser quien anima la mesa?'],
+23:['La factura del sillón','Para pagar el sillón nuevo, el padre aceptó trabajar todos los sábados de agosto. Le prometió a su hijo que sería comodísimo.','En septiembre encontró una ciudad de cartón en la sala. Había calles, un túnel y una estación con su nombre.','El hijo le dio un boleto. Los dos pasaron la tarde en el suelo, dentro de la caja del sillón.','¿Qué parte del precio nunca aparece en el recibo?'],
+24:['Una puerta en el pasillo','Al despertar, Lucía encontró una puerta más en el pasillo. Contó las habitaciones dos veces antes de llamar al casero.','Él consultó el contrato y le pidió la medida exacta de la habitación nueva. Lucía seguía sin atreverse a entrar.','A las nueve recibió el primer aumento de renta. La puerta aún estaba cerrada.','¿Qué absurdo has terminado aceptando por venir en un formulario?'],
+25:['La última fila del teatro','El acomodador llevaba veinte años de espaldas al escenario. Al apagarse la luz miraba las caras de la última fila.','A mitad del concierto vio a un hombre levantar la mano y mover los dedos en el aire, a la altura de un piano invisible.','Esa noche, por primera vez, el acomodador se sentó a su lado. Tocaron juntos el final.','¿En quién has descubierto un mundo gracias a la música?'],
+26:['Lo que faltaba en la sopa','El cocinero probó la sopa cinco veces. Añadió sal, limón y una hoja de laurel. Seguía faltando algo.','En el comedor vacío, un repartidor esperó a que dejara de llover. El cocinero sacó dos platos y acercó una silla.','La sopa se enfrió mientras hablaban. Al terminar, los dos inclinaron el plato para recoger la última gota.','¿Cómo reconoces aquello que te faltaba cuando por fin llega?'],
+27:['El cuadro sin ficha','Al caer la ficha de un cuadro, el vigilante la guardó en el bolsillo hasta que llegara la restauradora.','Durante una hora oyó a los visitantes hablar del azul, de una barca, de una ventana que parecía abierta.','Volvieron a poner la ficha. El resto de la tarde solo oyó discutir cuánto costaría el cuadro.','¿Qué viste antes de saber quién lo había hecho?'],
+28:['Dos reseñas de una casa','Dos críticos visitaron la misma casa vacía. Uno escribió que las habitaciones eran demasiado grandes para un niño.','El otro celebró la distancia exacta entre la cocina y la puerta de salida. A ambos les pidieron una fotografía para la revista.','Los dos enviaron, por equivocación, una foto de la casa donde habían crecido.','¿Qué recuerdo tuyo se asoma cuando opinas sobre una obra?'],
+29:['La página del acusado','En el club de lectura todos querían absolver al protagonista menos la mujer que había propuesto el libro.','Ella pidió leer una sola página en voz alta. Al terminar, volvió al principio y cambió de lugar una coma.','Esta vez la mitad de la mesa creyó que el protagonista mentía. La discusión duró hasta que cerraron el café.','¿Qué frase te hizo cambiar de opinión por cómo estaba escrita?'],
+30:['El retrato de una ausencia','Le encargaron pintar a un hombre del que nadie conservaba fotografías. La familia le llevó una camisa y un par de zapatos.','La pintora les pidió que la dejaran pasar una tarde en la cocina. Salió de allí con un único boceto.','En el lienzo había una silla apartada de la mesa, justo lo suficiente para que un perro durmiera debajo.','¿Qué objeto usarías para retratar a alguien que extrañas?'],
+31:['El último minuto de la película','La directora filmó dos finales. En uno, la hija entraba a la casa. En el otro, el padre salía a buscarla.','En la sala de montaje descubrió un minuto de película entre las dos tomas. Una cortina se movía con el viento.','Estrenó la película con ese minuto al final. A la salida cada espectador sabía quién había dado el primer paso.','¿Qué final te ha dejado espacio para imaginar el tuyo?'],
+32:['La lista de los lunes','Mientras buscaba empleo, Daniel llenaba los lunes con entrevistas. Soñaba con una mañana en que nadie le pidiera nada.','Años después vendió su negocio. El primer lunes libre desayunó despacio. A las diez ya había lavado la taza tres veces.','En una libreta nueva escribió una lista de cosas que le gustaría aprender mal y sin prisa.','¿Qué harías por gusto aunque nunca llegaras a dominarlo?'],
+33:['El columpio de la plaza','Mara empujaba el columpio de su hijo. Cada vez que él se alejaba, ella estiraba los brazos por miedo a que cayera.','En cuanto volvía a tenerlo cerca, el niño le pedía otro empujón. Al rato, Mara se sentó en el columpio de al lado.','Durante unos segundos, al cruzarse en el aire, se vieron las caras a la misma altura.','¿En qué punto de un vaivén encuentras un instante de descanso?'],
+34:['El plano de las hormigas','Un niño trazó con gis la ruta de las hormigas hasta el jardín. Antes de cenar ya tenía un mapa de calles y avenidas.','Al amanecer encontró una calle nueva que atravesaba el centro de la plaza. En uno de sus extremos había una miga.','El niño se sacudió el pan de la camisa. Acababa de fundar otro barrio.','¿Qué pequeño accidente cambió el rumbo de tu historia?'],
+35:['El sobre del cajón','Ana sospechaba que su hermano había abierto el sobre. Puso un hilo de seda entre la tapa del cajón y la mesa.','Al volver de la escuela encontró el hilo en el suelo. Había ensayado durante horas la frase que diría si lo descubría.','Se sentó en la cama y lloró. Toda la tarde había esperado perder la apuesta.','¿Cuándo te habría alegrado descubrir que estabas equivocado?'],
+36:['El árbol de las doce','Durante años, la fotógrafa salió al balcón a las doce para retratar el mismo árbol. Preparaba un libro sobre las estaciones.','Al ordenar las fotos, su hija señaló una ventana al fondo. En cada imagen, un anciano levantaba una mano.','La fotógrafa amplió la última toma. Al día siguiente salió al balcón sin la cámara y saludó primero.','¿Qué hay en el fondo de la escena que miras a diario?'],
+37:['La taza que hacía ruido','La taza rota era blanca y barata. Su nieta encontró otra idéntica en la primera tienda que visitaron.','La abuela llenó la taza nueva y removió el café. Luego probó con otra cuchara y, por último, con otra mano.','La vieja tenía una grieta diminuta. Al golpearla, la cucharita daba dos notas.','¿Qué detalle volvía irrepetible algo que parecía fácil de reemplazar?'],
+38:['Las iniciales del muelle','Dos hermanos escribían sus iniciales en la arena cada verano. Competían por ver cuál de las dos resistía más olas.','Años después, al vender la casa, encontraron una caja de fotos tomadas desde el muelle por su padre.','En todas aparecía el mismo instante. Los dos hermanos de espaldas al mar, corriendo a buscarlo para que viera las letras.','¿Qué quedó de algo que sabías que iba a borrarse?'],
+39:['Una voz en el ensayo','En la audición, doce aspirantes pronunciaron la misma frase con la misma pausa. Todos habían visto la película.','La última actriz se quedó callada a mitad de la frase. Desde el fondo de la sala alguien le sopló el final.','Ella miró hacia el fondo y terminó la frase como si acabara de recibir una noticia.','¿Qué cambia en tu voz cuando de verdad escuchas a alguien?'],
+40:['El reloj de la lluvia','Llovía desde el desayuno. El abuelo había apagado la radio para oír mejor las gotas contra el vidrio.','A las cuatro dejó de llover. El nieto, que llevaba horas dibujando, levantó la cabeza y preguntó quién había parado el reloj.','El abuelo le cedió su silla junto a la ventana. Esperaron juntos a que volviera a dar la hora.','¿Qué sonido cotidiano solo notas cuando se detiene?'],
+41:['La hora de volver','La primera noche en la pensión, Elvira bajó a preguntar a qué hora cerraban la puerta. La dueña le dio una llave.','Dio dos vueltas a la manzana bajo la lluvia. A sus treinta años era la primera vez que nadie le había fijado una hora de regreso.','Volvió temprano. Antes de subir a su cuarto, salió y entró una vez más.','¿Qué libertad pequeña recuerdas haber tenido por primera vez?'],
+42:['El pueblo sin nombre','La maestra pidió a la clase que dibujara el pueblo donde empezaba el cuento. Nadie quiso preguntar cómo se llamaba.','Al recoger los dibujos encontró un puerto, una calle de tierra y una montaña con nieve. En todos había una puerta abierta.','La maestra guardó el suyo para el final. Había dibujado la casa de su infancia con una luz encendida.','¿Qué lugar tuyo aparece cuando un libro deja un espacio en blanco?'],
+43:['El libro que nadie terminaba','En la biblioteca había un libro que volvía siempre al día siguiente. El bibliotecario lo abrió por curiosidad.','A mitad de la página seis, alguien había anotado a lápiz una receta de buñuelos. En la siete empezaban las correcciones.','El bibliotecario pasó la tarde leyendo los márgenes. Antes de devolverlo, apuntó la cantidad exacta de canela.','¿Qué hallazgo le debes a una lectura que casi abandonaste?'],
+44:['Las cartas de la otra','Al vaciar un escritorio, Irene encontró las cartas que había enviado a su prima durante un verano difícil.','Recordaba haberle dado consejos sensatos. En cada carta descubrió una manera distinta de pedirle que se quedara.','Marcó su número. Cuando la prima contestó, Irene le hizo por fin la pregunta en primera persona.','¿Qué has descubierto de ti al releer tus propias palabras?'],
+45:['El sorteo de las mesas','En la boda, la abuela contó que había conocido a su marido gracias a un sorteo de mesas en una fiesta de barrio.','Al oírla, el abuelo sacó de la cartera dos papelitos amarillos. En los dos se leía el número siete.','La abuela abrió su bolso y le enseñó los cuatro números que había descartado antes de sacar el siete.','¿A qué coincidencia le diste un pequeño empujón?']
+}
+
+// Only the passage (and the vertical Story that reproduces it) belongs to the cited author.
+function relatoSlides(q,[title,a,b,c,question]){
+ return [
+   {eyebrow:'Relato original',heading:title,body:'A partir de '+q.author},
+   {eyebrow:'El pasaje',body:'«'+q.text+'»',work:q.work+' · '+q.ref},
+   ...[a,b,c].map((body,i)=>({eyebrow:'Relato · '+(i+1)+' de 3',body,work:'Tinta en Pausa'})),
+   {eyebrow:'Una pregunta para ti',body:question,work:'Tinta en Pausa'}
+ ]
+}
+function relatoCaption(q,[title,a,b,c,question]){
+ return [title+' · Relato original de Tinta en Pausa','«'+q.text+'»',q.author+' · '+q.work+' · '+q.ref,
+  'Relato de Tinta en Pausa',a,b,c,question,q.translation,'Edición consultada · '+q.source,'#microrrelato #lecturas #tintaenpausa'].filter(Boolean).join('\n\n')
+}
+
 // Shared with the cloud runner. These identities are for the same passages,
 // not a fuzzy author / book match. Never merge different passages by theme.
 function comparableText(value){
@@ -459,24 +523,53 @@ function recentDiversity(available,recent,counts){
   return 0
  })[0]?.q
 }
-// Ignore quoted material, author attribution, hashtags and source lines.
-// Compare uninterrupted phrases, not the mere presence of a topic.
+// Keep passage identity separate from editorial similarity. A familiar metaphor
+// can influence a choice but never mark a different passage as used.
+const readingAngles=[0,1,2]
+function editorialLines(row){
+ return row.slides?[row.slides[0]?.heading,...row.slides.slice(2).map(p=>p.body)]:
+   String(row.caption||'').replace(/«[^»]*»/gu,'\n').split(/\n+/).filter(s=>!s.includes('http')&&!s.includes('#')&&!s.includes(' · ')&&s!=='Relato de Tinta en Pausa')
+}
 function editorialPhrases(row){
- const source=row.slides?[row.slides[0]?.heading,...row.slides.slice(2).map(p=>p.body)]:
-   String(row.caption||'').replace(/«[^»]*»/gu,'\n').split(/\n+/).filter(s=>!s.includes('http')&&!s.includes('#')&&!s.includes(' · '))
  const phrases=new Set()
- for(const line of source){
+ for(const line of editorialLines(row)){
    const words=comparableText(line).split(' ')
    for(let i=0;i<=words.length-6;i++)phrases.add(words.slice(i,i+6).join(' '))
  }
  return phrases
 }
-function preferAlternate(options,recent){
- const previous=new Set()
- for(const entry of recent.slice(0,40))for(const phrase of editorialPhrases(entry))previous.add(phrase)
- if(!previous.size)return false
- const cost=item=>[...editorialPhrases(item)].filter(phrase=>previous.has(phrase)).length
- return cost(options[1])<cost(options[0])
+const filler=new Set('para pero tanto tanta primera primero tambien como cuando mientras desde donde hasta entonces sobre esta este estas estos aquel aquella porque quien algo mucho todos todas cada entre despues antes otra otro otros otras tener tiene habia puede hacer'.split(' '))
+function editorialVocabulary(row){
+ return editorialLines(row).map(line=>new Set(comparableText(line).split(' ')
+   .filter(w=>w.length>=4&&!filler.has(w)).map(w=>w.length>5?w.replace(/([aeiou])s$/,'$1'):w)))
+   .filter(words=>words.size>=4)
+}
+function overlapRisk(a,b){
+ if(Math.min(a.size,b.size)*2<(a.size+b.size)*.68)return false
+ let common=0
+ for(const word of a)if(b.has(word))common++
+ return common>=4&&2*common/(a.size+b.size)>=.68
+}
+function bestReading(options,recent,visits=[]){
+ const context=recent.slice(0,40)
+ const previous=new Set(),vocabulary=[]
+ for(const entry of context){
+   for(const phrase of editorialPhrases(entry))previous.add(phrase)
+   vocabulary.push(...editorialVocabulary(entry))
+ }
+ const angles=context.map(p=>p.angle??p.editorialDesign?.angle).filter(a=>readingAngles.includes(a))
+ const score=item=>{
+   const exact=[...editorialPhrases(item)].filter(phrase=>previous.has(phrase)).length
+   const similar=editorialVocabulary(item).filter(a=>vocabulary.some(b=>overlapRisk(a,b))).length
+   // Rotate all three versions of this passage before allowing a repeat.
+   return [visits.filter(a=>a===item.angle).length,exact+similar*3,
+     Number(item.angle===angles[0]),Number(item.angle===angles[1]),
+     angles.slice(0,9).filter(a=>item.angle===a).length]
+ }
+ return options.map(item=>({item,score:score(item)})).sort((a,b)=>{
+   for(let i=0;i<a.score.length;i++)if(a.score[i]!==b.score[i])return a.score[i]-b.score[i]
+   return 0
+ })[0].item
 }
 // END shared editorial policy
 function readingHistory(history,queue,quotes){
@@ -506,15 +599,18 @@ function chooseReading(quotes,history,queue){
 }
 function angleFor(quote,history,queue){
   const confirmed=readingHistory(history,queue,[quote]);
-  const previous=confirmed.find(p=>p.qid===quote.id);
-  if(previous)return previous.editorialDesign?.angle===1?0:1;
-  const preferred=quote.id%2;
-  const recent=[...confirmed.slice(0,24),...queue.filter(p=>p.status==='pending'),...history.filter(p=>p.status==='confirming')];
-  const options=[preferred,1-preferred].map(angle=>({caption:Object.values(readingPlan(quote,angle)).join('\n')}));
-  return preferAlternate(options,recent)?1-preferred:preferred;
+  const visits=confirmed.filter(p=>p.qid===quote.id).map(p=>p.editorialDesign?.angle??0);
+  const preferred=quote.id%3;
+  const recent=[...confirmed.slice(0,24),...queue.filter(p=>['pending','confirming'].includes(p.status)),...history.filter(p=>p.status==='confirming')];
+  const options=[preferred,...readingAngles.filter(i=>i!==preferred)].map(angle=>{
+    const {title,detail,interpretation,scene,question}=readingPlan(quote,angle);
+    return {angle,caption:[title,detail,interpretation,scene,question].join('\n')};
+  });
+  return bestReading(options,recent,visits).angle;
 }
 function readingPlan(quote,angle=0){
-  const row=angle===1?contrapuntos[quote.id].slice(1):editorialReadings[quote.id-1];
+  if(!readingAngles.includes(angle))throw Error('Enfoque inválido.');
+  const row=angle===2?relatos[quote.id]:angle===1?contrapuntos[quote.id].slice(1):editorialReadings[quote.id-1];
   validateReading(row);
   const signature=createHash('sha256').update(JSON.stringify([quote.text,quote.author,quote.work,quote.ref])).digest('hex');
   if(editorialFingerprints[quote.id-1]!==signature)throw Error('La lectura corresponde a otra edición de la cita.');
@@ -522,7 +618,7 @@ function readingPlan(quote,angle=0){
     throw Error('La cita necesita una lectura editorial completa.');
   }
   const [title, detail, interpretation, scene, question]=row;
-  return {title,detail,interpretation,scene,question};
+  return {title,detail,interpretation,scene,question,angle,...(angle===2?{slides:relatoSlides(quote,row)}:{})};
 }
 
 async function printEditionPage(page, svg, outputPath, format, printPage) {
@@ -563,7 +659,7 @@ async function generateAutonomousCloudPost(slot, history, queue) {
     throw new Error('Falta un corpus cotejado válido en data/codex-corpus.json.');
   }
 
-  for(const q of quotes){readingPlan(q);readingPlan(q,1);}
+  for(const q of quotes)for(const angle of readingAngles)readingPlan(q,angle);
   const quote = chooseReading(quotes,history,queue);
 
   const angle=angleFor(quote,history,queue);
@@ -572,7 +668,7 @@ async function generateAutonomousCloudPost(slot, history, queue) {
   const sourceLine = `Fuente · ${quote.author}, ${quoteWork} · ${quote.translation} · ${quote.source}`;
   const { buildEdition, printPage } = await import('./editorial-atlas.mjs');
   const { plan, pages } = buildEdition(quote,reading,history,slot);
-  console.log('[EDICIÓN]',plan.style,'· paleta',plan.scene+1,'·',quote.author);
+  console.log('[EDICIÓN]',plan.style,'· paleta',plan.scene+1,'·',quote.author,'·',['Lectura','Contrapunto','Relato'][angle]);
 
 
   const tmpDir = path.join(ROOT, '.tmp_cloud_gen');
@@ -660,7 +756,7 @@ async function generateAutonomousCloudPost(slot, history, queue) {
     }
   }
 
-  const caption = [reading.title,'«'+quote.text+'»',quote.author+' · '+quoteWork,reading.interpretation,reading.question,sourceLine,'#literatura #lecturas #tintaenpausa'].join('\n\n');
+  const caption = angle===2?relatoCaption(quote,relatos[quote.id]):[reading.title,'«'+quote.text+'»',quote.author+' · '+quoteWork,reading.interpretation,reading.question,sourceLine,'#literatura #lecturas #tintaenpausa'].join('\n\n');
   return {
     id: `auto-${stamp}`,
     quoteId: `codex:${quote.id}`,
