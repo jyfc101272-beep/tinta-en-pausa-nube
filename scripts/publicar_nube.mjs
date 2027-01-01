@@ -480,6 +480,148 @@ function relatoCaption(q,[title,a,b,c,question]){
   'Relato de Tinta en Pausa',a,b,c,question,q.translation,'Edición consultada · '+q.source,'#microrrelato #lecturas #tintaenpausa'].filter(Boolean).join('\n\n')
 }
 
+// Pure, shared editorial policy. Never include account credentials or raw observations in a post.
+const pulseDay=86400000
+const pulseFields=['likes','comments','reach','saved','shares','views']
+const pulseNumber=value=>Number.isSafeInteger(value)&&value>=0?value:null
+const pulseStyles=['paisaje','pagina_de_libro','retrato_historico','tinta_nocturna','ventana','nostalgia_fotografica','pliego','fotograma','botanica']
+// Exact original import IDs whose author, format and caption match the archived project.
+// Revised or unidentifiable editions stay unlabelled.
+const pulseArchive={
+ 'q01-dostoievski-saber-para-que-se-vi':'retrato_historico',
+ 'q02-autor-carl-gustav-jung-q8nx':'retrato_historico',
+ 'q05-profundo-fiodor-dostoievski-el-d':'retrato_historico',
+ 'q07-seneca-sufrimos-imaginacion':'pagina_de_libro',
+ 'q09-profundo-marco-aurelio-tienes-po':'retrato_historico',
+ 'deep-1798510720772-2263-studio':'retrato_historico'
+}
+function pulseRows(media,history,queue,now){
+ const known=new Map(),seen=new Set(),ambiguous=new Set(),out=[]
+ const imported=new Map(queue.map(r=>[r.id,r]))
+ for(const p of [...queue,...history]){
+   if(!p.externalMediaId||!p.id||p.source==='benchmark_demo'||['confirming','pending'].includes(p.status))continue
+   const id=String(p.externalMediaId)
+   if(known.has(id)&&known.get(id).id!==p.id)ambiguous.add(id)
+   const old=imported.get(p.id)
+   known.set(id,{...(String(old?.externalMediaId)===id?old:{}),...p})
+ }
+ for(const m of media){
+   const id=String(m.id),p=known.get(id)
+   const when=Date.parse(m.timestamp)
+   const kind=m.media_product_type==='REELS'?'reel':m.media_type==='CAROUSEL_ALBUM'?'carousel':m.media_type==='IMAGE'?'single':null
+   if(!p||!kind||p.kind!==kind||ambiguous.has(id)||seen.has(id)||m.media_product_type==='STORY'||
+      !/^\d+$/.test(id)||!Number.isFinite(when)||when>now||now-when>45*pulseDay)continue
+   seen.add(id)
+   const design=p.editorialDesign
+   const style=design?.style??(Object.hasOwn(pulseArchive,p.id)?pulseArchive[p.id]:null)
+   const author=typeof p.author==='string'?p.author.trim().slice(0,100):''
+   out.push({id,kind,author,when,style:pulseStyles.includes(style)?style:null,
+    angle:[0,1,2].includes(design?.angle)?design.angle:null,
+    likes:pulseNumber(m.like_count),comments:pulseNumber(m.comments_count),
+    reach:null,saved:null,shares:null,views:null})
+ }
+ return out.sort((a,b)=>b.when-a.when)
+}
+function pulseTotals(rows){
+ return Object.fromEntries(pulseFields.map(name=>[name,rows.length&&rows.every(r=>r[name]!==null)?rows.reduce((n,r)=>n+r[name],0):null]))
+}
+function pulseAnalysis(rows,now,access){
+ const advanced=rows.filter(r=>r.reach!==null&&r.saved!==null&&r.shares!==null)
+ const formats=['carousel','single','reel'].map(kind=>{
+   const group=rows.filter(r=>r.kind===kind)
+   return {kind,count:group.length,totals:pulseTotals(group)}
+ })
+ const eligible=rows.filter(r=>r.author&&r.author!=='Tinta en Pausa'&&now-r.when>=pulseDay&&r.likes!==null&&r.comments!==null)
+ const model={},samples={},mode={}
+ for(const {kind} of formats){
+   const pool=eligible.filter(r=>r.kind===kind).slice(0,kind==='carousel'?22:6)
+   samples[kind]=pool.length
+   // Never compare a raw count against a rate, or impute unavailable insights as zeros.
+   const rich=pool.length>0&&pool.every(r=>r.reach>0&&r.saved!==null&&r.shares!==null)
+   mode[kind]=rich?'reach':'basic'
+   if(pool.length<6)continue
+   const actions=r=>r.likes+2*r.comments+(rich?3*r.saved+3*r.shares:0)
+   const typical=rich?pool.reduce((s,r)=>s+actions(r),0)/pool.reduce((s,r)=>s+r.reach,0):0
+   const signal=r=>rich?Math.log1p(100*(actions(r)+50*typical)/(r.reach+50)):Math.log1p(actions(r))
+   const features=[]
+   for(const field of ['author','style','angle']){
+     // A Reel uses only the vertical quote frame. Its caption is not a full carousel.
+     if(kind!=='carousel'&&field!=='author')continue
+     const observed=pool.filter(r=>r[field]!==null)
+     for(const key of new Set(observed.map(r=>r[field]))){
+       const own=observed.filter(r=>r[field]===key),other=observed.filter(r=>r[field]!==key)
+       if(own.length<2||other.length<2)continue
+       let sum=0,mass=0
+       for(const r of own){
+         // Compare with peers closest in publication date. Reduce the influence of older posts and outliers.
+         const peers=other.slice().sort((a,b)=>Math.abs(a.when-r.when)-Math.abs(b.when-r.when)).slice(0,8)
+         const scores=peers.map(signal).sort((a,b)=>a-b)
+         const mid=(scores[Math.floor(scores.length/2)]+scores[Math.floor((scores.length-1)/2)])/2
+         const w=2**(-(now-r.when)/(21*pulseDay))
+         sum+=w*Math.max(-1,Math.min(1,signal(r)-mid));mass+=w
+       }
+       const value=Math.round(1000*Math.max(-.18,Math.min(.18,sum/(mass+6))))/1000
+       if(Math.abs(value)>=.015)features.push({field,key,value,n:own.length})
+     }
+   }
+   model[kind]=features
+ }
+ return {version:1,at:now,access,matched:rows.length,totals:pulseTotals(rows),formats,samples,mode,model,
+   advanced:{count:advanced.length,totals:pulseTotals(advanced)},
+   young:rows.filter(r=>now-r.when<pulseDay).length,
+   labelled:eligible.filter(r=>r.kind==='carousel'&&r.style).length,
+   angles:eligible.filter(r=>r.kind==='carousel'&&r.angle!==null).length}
+}
+function pulseWeight(weights,field,key){
+ const value=weights?.find(w=>w.field===field&&w.key===key)?.value
+ return Number.isFinite(value)?Math.min(.18,Math.max(-.18,value)):0
+}
+function pulsePolicy(data,kind,step,now=Date.now()){
+ // Every fourth choice follows the unmodified rotation. Stale data never steers the editor.
+ if(!data||data.version!==1||now<data.at||now-data.at>48*3600000||step%4===3||!Array.isArray(data.model?.[kind]))return []
+ return data.model[kind]
+}
+async function readPulse(token,account,history,queue,now=Date.now(),onRows){
+ if(!token||!/^\d+$/.test(account))throw Error('access')
+ const signal=AbortSignal.timeout(8000)
+ const get=async path=>{
+   const response=await fetch('https://graph.facebook.com/v22.0/'+path,{
+     headers:{Authorization:'Bearer '+token},signal,redirect:'error',method:'GET'})
+   const body=await response.json()
+   if(!response.ok||body?.error){
+     const reason=body?.error?.code
+     throw Error(reason===10||reason===200?'permission':reason===190?'access':'unavailable')
+   }
+   return body
+ }
+ const acct=await get(account+'?fields=id,username')
+ if(acct.username!=='tinta.enpausa'||String(acct.id)!==account)throw Error('account')
+ const media=await get(account+'/media?fields=id,timestamp,media_type,media_product_type,like_count,comments_count&limit=60')
+ if(!Array.isArray(media.data))throw Error('unavailable')
+ const rows=pulseRows(media.data,history,queue,now)
+ if(!rows.length||!rows.some(r=>r.likes!==null&&r.comments!==null))throw Error('unmatched')
+ // Probe one post first. Do not retry a missing permission for every publication.
+ const eligible=rows.filter(r=>now-r.when>=pulseDay&&r.author&&r.author!=='Tinta en Pausa'&&r.likes!==null&&r.comments!==null)
+ const chosen=[...eligible.filter(r=>r.kind==='carousel').slice(0,22),
+    ...eligible.filter(r=>r.kind==='single').slice(0,6),...eligible.filter(r=>r.kind==='reel').slice(0,6)]
+ let access='basic',stop=false
+ const enrich=async r=>{
+   try{
+     const stats=await get(r.id+'/insights?metric=reach,saved,shares,views')
+     if(!Array.isArray(stats.data))throw Error('unavailable')
+     for(const metric of stats.data)if(['reach','saved','shares','views'].includes(metric.name))
+       r[metric.name]=pulseNumber(metric.values?.[0]?.value??metric.total_value?.value)
+   }catch(err){stop=true;access=err.message==='permission'?'permission':'partial'}
+ }
+ if(chosen.length){
+   await enrich(chosen[0])
+   for(let i=1;i<chosen.length&&!stop;i+=4)await Promise.all(chosen.slice(i,i+4).map(enrich))
+   if(!stop)access=chosen.every(r=>r.reach!==null&&r.saved!==null&&r.shares!==null)?'insights':'partial'
+ }
+ if(onRows)onRows(rows)
+ return pulseAnalysis(rows,now,access)
+}
+
 // Shared with the cloud runner. These identities are for the same passages,
 // not a fuzzy author / book match. Never merge different passages by theme.
 function comparableText(value){
@@ -505,15 +647,21 @@ function validateReading(notes){
  return notes
 }
 function themeOf(qid){return contrapuntos[qid]?.[0]}
-function recentDiversity(available,recent,counts){
+function recentDiversity(available,recent,counts,weights=[]){
  const themes=recent.slice(0,3).map(p=>p.theme||themeOf(p.qid))
  const authors=recent.slice(0,6).map(p=>p.author)
+ // Leave enough intervening authors for the end of the rotation.
+ const remaining=new Map()
+ for(const q of available)remaining.set(q.author,(remaining.get(q.author)||0)+1)
+ const crowded=Math.max(0,...remaining.values())*2>=available.length
  const score=q=>[
   Number(authors[0]===q.author),
+  crowded?-remaining.get(q.author):0,
   Number(themes[0]===themeOf(q.id)),
   Number(authors.slice(0,3).includes(q.author)),
   Number(themes.includes(themeOf(q.id))),
   authors.filter(a=>a===q.author).length,
+  -pulseWeight(weights,'author',q.author),
   counts.get(q.author)||0,
   q.id
  ]
@@ -550,7 +698,7 @@ function overlapRisk(a,b){
  for(const word of a)if(b.has(word))common++
  return common>=4&&2*common/(a.size+b.size)>=.68
 }
-function bestReading(options,recent,visits=[]){
+function bestReading(options,recent,visits=[],weights=[]){
  const context=recent.slice(0,40)
  const previous=new Set(),vocabulary=[]
  for(const entry of context){
@@ -558,13 +706,16 @@ function bestReading(options,recent,visits=[]){
    vocabulary.push(...editorialVocabulary(entry))
  }
  const angles=context.map(p=>p.angle??p.editorialDesign?.angle).filter(a=>readingAngles.includes(a))
+ const adaptAngle=angles.length>=3&&weights.some(w=>w.field==='angle')
  const score=item=>{
    const exact=[...editorialPhrases(item)].filter(phrase=>previous.has(phrase)).length
    const similar=editorialVocabulary(item).filter(a=>vocabulary.some(b=>overlapRisk(a,b))).length
    // Rotate all three versions of this passage before allowing a repeat.
    return [visits.filter(a=>a===item.angle).length,exact+similar*3,
-     Number(item.angle===angles[0]),Number(item.angle===angles[1]),
-     angles.slice(0,9).filter(a=>item.angle===a).length]
+     Number(item.angle===angles[0]),
+     Number(!adaptAngle&&item.angle===angles[1]),
+     angles.slice(0,9).filter(a=>item.angle===a).length,
+     -pulseWeight(weights,'angle',item.angle),Number(item.angle===angles[1])]
  }
  return options.map(item=>({item,score:score(item)})).sort((a,b)=>{
    for(let i=0;i<a.score.length;i++)if(a.score[i]!==b.score[i])return a.score[i]-b.score[i]
@@ -582,7 +733,7 @@ function readingHistory(history,queue,quotes){
     ...p,qid:quotes.find(q=>usesPassage(p,q))?.id,theme:p.editorialDesign?.theme
   }));
 }
-function chooseReading(quotes,history,queue){
+function chooseReading(quotes,history,queue,weights=[]){
   const rows=readingHistory(history,queue,quotes);
   const available=quotes.filter(q=>![...queue,...history].some(p=>['pending','confirming'].includes(p.status)&&usesPassage(p,q)));
   if(!available.length)throw Error('Todas las citas están reservadas.');
@@ -595,9 +746,9 @@ function chooseReading(quotes,history,queue){
   const min=Math.min(...available.map(q=>visits.get(q.id)||0));
   const cycle=available.filter(q=>(visits.get(q.id)||0)===min);
   const rested=cycle.filter(q=>!rows.slice(0,12).some(p=>p.qid===q.id));
-  return recentDiversity(rested.length?rested:cycle,rows,counts);
+  return recentDiversity(rested.length?rested:cycle,rows,counts,weights);
 }
-function angleFor(quote,history,queue){
+function angleFor(quote,history,queue,weights=[]){
   const confirmed=readingHistory(history,queue,[quote]);
   const visits=confirmed.filter(p=>p.qid===quote.id).map(p=>p.editorialDesign?.angle??0);
   const preferred=quote.id%3;
@@ -606,7 +757,7 @@ function angleFor(quote,history,queue){
     const {title,detail,interpretation,scene,question}=readingPlan(quote,angle);
     return {angle,caption:[title,detail,interpretation,scene,question].join('\n')};
   });
-  return bestReading(options,recent,visits).angle;
+  return bestReading(options,recent,visits,weights).angle;
 }
 function readingPlan(quote,angle=0){
   if(!readingAngles.includes(angle))throw Error('Enfoque inválido.');
@@ -660,14 +811,19 @@ async function generateAutonomousCloudPost(slot, history, queue) {
   }
 
   for(const q of quotes)for(const angle of readingAngles)readingPlan(q,angle);
-  const quote = chooseReading(quotes,history,queue);
+  // A failed statistics read must never block the existing publishing path.
+  const feedback=await readPulse(META_TOKEN,IG_ID,history,queue).catch(()=>null);
+  const kind=slot==='night'?'reel':'carousel';
+  const step=history.filter(p=>p.externalMediaId&&p.kind===kind).length;
+  const weights=pulsePolicy(feedback,kind,step);
+  const quote = chooseReading(quotes,history,queue,weights);
 
-  const angle=angleFor(quote,history,queue);
+  const angle=angleFor(quote,history,queue,weights);
   const reading = readingPlan(quote,angle);
   const quoteWork = `${quote.work} · ${quote.ref}`;
   const sourceLine = `Fuente · ${quote.author}, ${quoteWork} · ${quote.translation} · ${quote.source}`;
   const { buildEdition, printPage } = await import('./editorial-atlas.mjs');
-  const { plan, pages } = buildEdition(quote,reading,history,slot);
+  const { plan, pages } = buildEdition(quote,reading,history,slot,{preference:style=>pulseWeight(weights,'style',style)});
   console.log('[EDICIÓN]',plan.style,'· paleta',plan.scene+1,'·',quote.author,'·',['Lectura','Contrapunto','Relato'][angle]);
 
 

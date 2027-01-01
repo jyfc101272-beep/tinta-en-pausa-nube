@@ -209,7 +209,7 @@ export function makeEdition(quote, reading, history, slot, artRequest) {
   const rotate=recent.length?(recent.length+quote.id+(slot==='midday'?2:0))%candidates.length:
     (portraitOf(quote.author)?2:(quote.id+1)%candidates.length);
   const order=[...candidates.slice(rotate),...candidates.slice(0,rotate)];
-  const styleCost=style=>recent.reduce((n,h,i)=>n+(h.editorialDesign.style===style?2**(8-Math.min(i,8)):0),0);
+  const styleCost=style=>recent.reduce((n,h,i)=>n+(h.editorialDesign.style===style?2**(8-Math.min(i,8)):0),0)-(artRequest?.preference?.(style)||0);
   const style=artRequest?.style||order.sort((a,b)=>styleCost(a)-styleCost(b))[0];
   if(!candidates.includes(style))throw Error('El diseño no corresponde al autor.');
   const firstScene=(quote.id+recent.length)%scenery.length;
