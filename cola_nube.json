@@ -567,5 +567,21 @@
     "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-fotograma-marino_mydwrsi9_story_historia_9x16.jpg",
     "status": "pending",
     "addedAt": "2027-01-02T04:15:32.692Z"
+  },
+  {
+    "id": "reel-v2-nocturno-03-studio",
+    "localPostId": "reel-v2-nocturno-03",
+    "title": "Pausa Nocturna — Arthur Schopenhauer",
+    "author": "Arthur Schopenhauer",
+    "pillar": "pausa_nocturna",
+    "kind": "reel",
+    "preferredSlot": "night",
+    "caption": "«La soledad es la suerte de todos los espíritus excelentes.»\nArthur Schopenhauer — Parerga y paralipómena\n\nA veces pensar despacio empieza por cerrar el resto del día.\n\n#filosofia #literatura #pensardespacio #lecturas #tintaenpausa",
+    "mediaUrls": [
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-pliego-terracota_mydx1vyo_s1_reel.mp4"
+    ],
+    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-pliego-terracota_mydx1vyo_story_historia_9x16.jpg",
+    "status": "pending",
+    "addedAt": "2027-01-02T04:23:12.024Z"
   }
 ]
