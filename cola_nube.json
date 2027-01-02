@@ -538,19 +538,19 @@
       "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-botanica-bosque_mydwr5ac_s1_reel.mp4"
     ],
     "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-botanica-bosque_mydwr5ac_story_historia_9x16.jpg",
-    "status": "confirming",
+    "status": "published",
     "addedAt": "2027-01-02T04:14:51.468Z",
     "slot": "immediate",
     "slotDate": "2027-01-01",
     "runId": "53247521103",
     "trigger": "manual",
     "attemptedAt": "2027-01-02T04:22:03.496Z",
-    "publishedAt": null,
-    "externalMediaId": null,
-    "permalink": null,
-    "storyMediaId": null,
-    "storyStatus": "waiting",
-    "recovered": null
+    "publishedAt": "2027-01-02T04:22:13.992Z",
+    "externalMediaId": "18125297470990506",
+    "permalink": "https://www.instagram.com/reel/DhrgdljOitI/",
+    "storyMediaId": "18133788425483212",
+    "storyStatus": "published",
+    "recovered": false
   },
   {
     "id": "reel-v2-nocturno-02-studio",
