@@ -414,19 +414,19 @@
       "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-franz-kafka-no-_mydx2uih_s6_slide_06.jpg"
     ],
     "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-franz-kafka-no-_mydx2uih_story_historia_9x16.jpg",
-    "status": "confirming",
+    "status": "published",
     "addedAt": "2027-01-02T04:24:00.361Z",
     "slot": "morning",
     "slotDate": "2027-01-02",
     "runId": "53305795533",
     "trigger": "standby",
     "attemptedAt": "2027-01-02T13:46:47.682Z",
-    "publishedAt": null,
-    "externalMediaId": null,
-    "permalink": null,
-    "storyMediaId": null,
-    "storyStatus": "waiting",
-    "recovered": null
+    "publishedAt": "2027-01-02T13:46:54.790Z",
+    "externalMediaId": "18083439017579242",
+    "permalink": "https://www.instagram.com/p/DhshHgNl7YE/",
+    "storyMediaId": "17921672412561030",
+    "storyStatus": "published",
+    "recovered": false
   },
   {
     "id": "deep-8273309d-b3ce-4b8e-924a-f394da20a21b-studio",
