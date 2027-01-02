@@ -583,5 +583,21 @@
     "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-pliego-terracota_mydx1vyo_story_historia_9x16.jpg",
     "status": "pending",
     "addedAt": "2027-01-02T04:23:12.024Z"
+  },
+  {
+    "id": "reel-v2-nocturno-04-studio",
+    "localPostId": "reel-v2-nocturno-04",
+    "title": "Pausa Nocturna — Emil Cioran",
+    "author": "Emil Cioran",
+    "pillar": "pausa_nocturna",
+    "kind": "reel",
+    "preferredSlot": "night",
+    "caption": "«Escribir es una manera de librarse de las obsesiones sin llegar a curarse del todo.»\nEmil Cioran — Cuadernos (1957–1972)\n\nGuárdalo para volver a esta calma en voz baja.\n\n#filosofia #literatura #pensardespacio #lecturas #tintaenpausa",
+    "mediaUrls": [
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-ventana-ciruela_mydx2asi_s1_reel.mp4"
+    ],
+    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-ventana-ciruela_mydx2asi_story_historia_9x16.jpg",
+    "status": "pending",
+    "addedAt": "2027-01-02T04:23:45.201Z"
   }
 ]
