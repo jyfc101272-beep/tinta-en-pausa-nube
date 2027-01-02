@@ -621,5 +621,27 @@
     "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-franz-kafka-no-_mydx2uih_story_historia_9x16.jpg",
     "status": "pending",
     "addedAt": "2027-01-02T04:24:00.361Z"
+  },
+  {
+    "id": "deep-8273309d-b3ce-4b8e-924a-f394da20a21b-studio",
+    "localPostId": "deep-8273309d-b3ce-4b8e-924a-f394da20a21b",
+    "quoteId": "codex:21",
+    "title": "Henry David Thoreau — Los dos lados del banco",
+    "author": "Henry David Thoreau",
+    "pillar": "a_pie_de_pagina",
+    "kind": "carousel",
+    "preferredSlot": "midday",
+    "caption": "Los dos lados del banco (relato original de Tinta en Pausa).\n\n«Quien piensa o trabaja está siempre solo, esté donde esté.»\n\nHenry David Thoreau · Walden · Soledad\n\n¿En qué momento de tu trabajo agradeces una segunda mirada?\n\nFuente · Henry David Thoreau, Walden · Soledad · Traducción editorial de la edición citada · https://www.gutenberg.org/cache/epub/205/pg205.txt\n\n#henrydavidthoreau #filosofiapractica #literatura #reflexionesprofundas #lecturalenta #citasdelibros #tintaenpausa",
+    "mediaUrls": [
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-henry-david-tho_mydx36np_s1_slide_01.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-henry-david-tho_mydx36np_s2_slide_02.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-henry-david-tho_mydx36np_s3_slide_03.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-henry-david-tho_mydx36np_s4_slide_04.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-henry-david-tho_mydx36np_s5_slide_05.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-henry-david-tho_mydx36np_s6_slide_06.jpg"
+    ],
+    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-henry-david-tho_mydx36np_story_historia_9x16.jpg",
+    "status": "pending",
+    "addedAt": "2027-01-02T04:24:16.354Z"
   }
 ]
