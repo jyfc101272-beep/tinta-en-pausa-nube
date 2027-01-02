@@ -626,7 +626,23 @@ const pulseArchive={
  'q09-profundo-marco-aurelio-tienes-po':'retrato_historico',
  'deep-1798510720772-2263-studio':'retrato_historico'
 }
+// These specific revised covers were reviewed in the profile. A subsequent
+// replacement (even if it reuses the queue ID) has to carry its own label.
+const portraitCovers={
+ "q08-autor-virginia-woolf-qog1": "q08-autor-virginia-woolf-qog1-lectura-1-c8388e5d5256a8.jpg",
+ "q11-autor-viktor-frankl-r39f": "q11-autor-viktor-frankl-r39f-lectura-1-d370bddb5e6555.jpg",
+ "q12-profundo-albert-camus-el-esfuerz": "q12-profundo-albert-camus-el-esfuerz-lectura-1-f950941451a72f.jpg",
+ "q14-profundo-jorge-luis-borges-siemp": "q14-profundo-jorge-luis-borges-siemp-lectura-1-10a1c6a0ab4445.jpg",
+ "q15-profundo-seneca-no-es-que-tengam": "q15-profundo-seneca-no-es-que-tengam-lectura-1-89e3c199ac0041.jpg",
+ "q16-profundo-fiodor-dostoievski-un-m": "q16-profundo-fiodor-dostoievski-un-m-lectura-1-29b891d502b55a.jpg",
+ "q17-profundo-fiodor-dostoievski-sobr": "q17-profundo-fiodor-dostoievski-sobr-lectura-1-89d6012ef5171c.jpg",
+ "q18-profundo-albert-camus-la-verdade": "q18-profundo-albert-camus-la-verdade-lectura-1-941846fc1a7ddd.jpg",
+ "q19-profundo-albert-camus-el-otono-e": "q19-profundo-albert-camus-el-otono-e-lectura-1-4ed863dc15154a.jpg",
+ "q20-profundo-friedrich-nietzsche-qui": "q20-profundo-friedrich-nietzsche-qui-lectura-1-9153378521d386.jpg",
+ "q21-profundo-franz-kafka-la-juventud": "q21-profundo-franz-kafka-la-juventud-lectura-1-d46910bd1d5b0b.jpg"
+}
 function labelledStyle(p){
+ if(!p.editorialDesign?.style&&Object.hasOwn(portraitCovers,p.id)&&p.mediaUrls?.[0]?.endsWith('/'+portraitCovers[p.id]))return 'retrato_historico'
  const key=p.editorialDesign?.style??(Object.hasOwn(pulseArchive,p.id)?pulseArchive[p.id]:null)
  return pulseStyles.includes(key)?key:null
 }
@@ -1060,7 +1076,7 @@ async function generateAutonomousCloudPost(slot, history, queue) {
   const quoteWork = `${quote.work} · ${quote.ref}`;
   const sourceLine = `Fuente · ${quote.author}, ${quoteWork} · ${quote.translation} · ${quote.source}`;
   const { buildEdition, printPage } = await import('./editorial-atlas.mjs');
-  const artHistory=history.map(p=>p.editorialDesign||!labelledStyle(p)?p:{...p,editorialDesign:{style:labelledStyle(p)}});
+  const artHistory=readingHistory(history,queue,quotes).reverse().map(p=>p.editorialDesign||!labelledStyle(p)?p:{...p,editorialDesign:{style:labelledStyle(p)}});
   const produce=request=>{
     const result=buildEdition(quote,reading,artHistory,slot,request);
     checkArtwork(result.plan,quote,result.pages);
