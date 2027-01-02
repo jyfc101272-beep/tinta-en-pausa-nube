@@ -599,5 +599,27 @@
     "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-ventana-ciruela_mydx2asi_story_historia_9x16.jpg",
     "status": "pending",
     "addedAt": "2027-01-02T04:23:45.201Z"
+  },
+  {
+    "id": "deep-d0514c08-2bbf-41fb-afe7-7baaf8397da8-studio",
+    "localPostId": "deep-d0514c08-2bbf-41fb-afe7-7baaf8397da8",
+    "quoteId": "codex:24",
+    "title": "Franz Kafka — La salida que Kafka cierra",
+    "author": "Franz Kafka",
+    "pillar": "a_pie_de_pagina",
+    "kind": "carousel",
+    "preferredSlot": "morning",
+    "caption": "La salida que Kafka cierra\n\n«No era un sueño.»\n\nFranz Kafka · La metamorfosis · I\n\nUna vez descartado el sueño, toca averiguar cómo transcurre una mañana ordinaria dentro de lo imposible.\n\n¿Qué da más miedo, la transformación o la rutina que continúa?\n\nFuente · Franz Kafka, La metamorfosis · I · Traducción editorial de la edición citada · https://www.gutenberg.org/cache/epub/22367/pg22367.txt\n\n#franzkafka #filosofiapractica #literatura #reflexionesprofundas #lecturalenta #citasdelibros #tintaenpausa",
+    "mediaUrls": [
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-franz-kafka-no-_mydx2uih_s1_slide_01.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-franz-kafka-no-_mydx2uih_s2_slide_02.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-franz-kafka-no-_mydx2uih_s3_slide_03.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-franz-kafka-no-_mydx2uih_s4_slide_04.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-franz-kafka-no-_mydx2uih_s5_slide_05.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-franz-kafka-no-_mydx2uih_s6_slide_06.jpg"
+    ],
+    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-franz-kafka-no-_mydx2uih_story_historia_9x16.jpg",
+    "status": "pending",
+    "addedAt": "2027-01-02T04:24:00.361Z"
   }
 ]
