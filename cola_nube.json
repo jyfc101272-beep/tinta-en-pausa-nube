@@ -381,19 +381,19 @@
       "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-fotograma-marino_mydwrsi9_s1_reel.mp4"
     ],
     "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-fotograma-marino_mydwrsi9_story_historia_9x16.jpg",
-    "status": "confirming",
+    "status": "published",
     "addedAt": "2027-01-02T04:15:32.692Z",
     "slot": "night",
     "slotDate": "2027-01-01",
     "runId": "53286106814",
     "trigger": "schedule",
     "attemptedAt": "2027-01-02T10:42:32.174Z",
-    "publishedAt": null,
-    "externalMediaId": null,
-    "permalink": null,
-    "storyMediaId": null,
-    "storyStatus": "waiting",
-    "recovered": null
+    "publishedAt": "2027-01-02T10:42:44.009Z",
+    "externalMediaId": "18138677056775826",
+    "permalink": "https://www.instagram.com/reel/DhsMAsbBv2g/",
+    "storyMediaId": "18100260920172471",
+    "storyStatus": "published",
+    "recovered": false
   },
   {
     "id": "deep-d0514c08-2bbf-41fb-afe7-7baaf8397da8-studio",
