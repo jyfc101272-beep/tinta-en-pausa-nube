@@ -342,50 +342,129 @@
     "storyMediaId": "18404992804201581"
   },
   {
-    "id": "q15-profundo-seneca-no-es-que-tengam",
-    "title": "Séneca — ¿Adónde se fue el día?",
-    "author": "Séneca",
-    "pillar": "a_pie_de_pagina",
-    "kind": "carousel",
+    "id": "reel-v2-nocturno-01-studio",
+    "localPostId": "reel-v2-nocturno-01",
+    "title": "Pausa Nocturna — Marco Aurelio",
+    "author": "Marco Aurelio",
+    "pillar": "pausa_nocturna",
+    "kind": "reel",
     "preferredSlot": "night",
-    "caption": "¿Adónde se fue el día?\n\n«No es que tengamos poco tiempo, sino que perdemos mucho.»\n\nSéneca · Sobre la brevedad de la vida\n\nLa diferencia obliga a mirar el uso de las horas. Parte del día puede disolverse entre encargos y consentimientos que apenas recordamos.\n\n¿Qué horas de esta semana quieres recuperar?\n\n#seneca #filosofiapractica #literatura #reflexionesprofundas #lecturalenta #citasdelibros #tintaenpausa",
+    "caption": "«Mira hacia adentro. En tu interior está la fuente del bien, que nunca dejará de brotar si nunca dejas de cavar.»\nMarco Aurelio — Meditaciones\n\nGuárdalo para volver a esta pausa cuando el día acelere.\n\n#filosofia #literatura #pensardespacio #lecturas #tintaenpausa",
     "mediaUrls": [
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q15-profundo-seneca-no-es-que-tengam-lectura-1-89e3c199ac0041.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q15-profundo-seneca-no-es-que-tengam-lectura-2-4aca324a630230.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q15-profundo-seneca-no-es-que-tengam-lectura-3-5a7c92dd494e44.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q15-profundo-seneca-no-es-que-tengam-lectura-4-90e30c5f48e993.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q15-profundo-seneca-no-es-que-tengam-lectura-5-8ce0bb1410c719.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q15-profundo-seneca-no-es-que-tengam-lectura-6-1246fe7260bfbf.jpg"
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-botanica-bosque_mydwr5ac_s1_reel.mp4"
     ],
-    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q15-profundo-seneca-no-es-que-tengam-lectura-7-6f4de9d55b6bc5.jpg",
-    "status": "pending",
-    "publishedAt": null,
-    "externalMediaId": null,
-    "permalink": null,
-    "addedAt": "2026-12-29T01:49:35.284Z"
+    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-botanica-bosque_mydwr5ac_story_historia_9x16.jpg",
+    "status": "published",
+    "addedAt": "2027-01-02T04:14:51.468Z",
+    "slot": "immediate",
+    "slotDate": "2027-01-01",
+    "runId": "53247521103",
+    "trigger": "manual",
+    "attemptedAt": "2027-01-02T04:22:03.496Z",
+    "publishedAt": "2027-01-02T04:22:13.992Z",
+    "externalMediaId": "18125297470990506",
+    "permalink": "https://www.instagram.com/reel/DhrgdljOitI/",
+    "storyMediaId": "18133788425483212",
+    "storyStatus": "published",
+    "recovered": false
   },
   {
-    "id": "q16-profundo-fiodor-dostoievski-un-m",
-    "title": "Fiódor Dostoievski — Un minuto que dura una vida",
-    "author": "Fiódor Dostoievski",
+    "id": "reel-v2-nocturno-02-studio",
+    "localPostId": "reel-v2-nocturno-02",
+    "title": "Pausa Nocturna — Fernando Pessoa",
+    "author": "Fernando Pessoa",
+    "pillar": "pausa_nocturna",
+    "kind": "reel",
+    "preferredSlot": "night",
+    "caption": "«La literatura es la prueba de que la vida no basta.»\nFernando Pessoa — Páginas de estética y de teoría literaria\n\nPensar despacio también es una forma de descanso.\n\n#filosofia #literatura #pensardespacio #lecturas #tintaenpausa",
+    "mediaUrls": [
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-fotograma-marino_mydwrsi9_s1_reel.mp4"
+    ],
+    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-fotograma-marino_mydwrsi9_story_historia_9x16.jpg",
+    "status": "pending",
+    "addedAt": "2027-01-02T04:15:32.692Z"
+  },
+  {
+    "id": "deep-d0514c08-2bbf-41fb-afe7-7baaf8397da8-studio",
+    "localPostId": "deep-d0514c08-2bbf-41fb-afe7-7baaf8397da8",
+    "quoteId": "codex:24",
+    "title": "Franz Kafka — La salida que Kafka cierra",
+    "author": "Franz Kafka",
     "pillar": "a_pie_de_pagina",
     "kind": "carousel",
     "preferredSlot": "morning",
-    "caption": "Un minuto que dura una vida\n\n«Un minuto entero de dicha; ¿acaso es poco para toda la vida de un hombre?»\n\nFiódor Dostoievski · Noches blancas\n\nLa paradoja permite que un momento breve pese mucho. También deja sitio a la tristeza de que haya terminado.\n\n¿Qué instante te sigue acompañando?\n\n#fiodordostoievski #estoicismo #pensamiento #notasdelibros #culturaliteraria #pensardespacio #tintaenpausa",
+    "caption": "La salida que Kafka cierra\n\n«No era un sueño.»\n\nFranz Kafka · La metamorfosis · I\n\nUna vez descartado el sueño, toca averiguar cómo transcurre una mañana ordinaria dentro de lo imposible.\n\n¿Qué da más miedo, la transformación o la rutina que continúa?\n\nFuente · Franz Kafka, La metamorfosis · I · Traducción editorial de la edición citada · https://www.gutenberg.org/cache/epub/22367/pg22367.txt\n\n#franzkafka #filosofiapractica #literatura #reflexionesprofundas #lecturalenta #citasdelibros #tintaenpausa",
     "mediaUrls": [
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q16-profundo-fiodor-dostoievski-un-m-lectura-1-29b891d502b55a.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q16-profundo-fiodor-dostoievski-un-m-lectura-2-b945259fb2e46d.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q16-profundo-fiodor-dostoievski-un-m-lectura-3-56810449561cf5.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q16-profundo-fiodor-dostoievski-un-m-lectura-4-9429dbc4bf2b22.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q16-profundo-fiodor-dostoievski-un-m-lectura-5-429fe03dcbe423.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q16-profundo-fiodor-dostoievski-un-m-lectura-6-314f406ab75adc.jpg"
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-franz-kafka-no-_mydx2uih_s1_slide_01.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-franz-kafka-no-_mydx2uih_s2_slide_02.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-franz-kafka-no-_mydx2uih_s3_slide_03.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-franz-kafka-no-_mydx2uih_s4_slide_04.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-franz-kafka-no-_mydx2uih_s5_slide_05.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-franz-kafka-no-_mydx2uih_s6_slide_06.jpg"
     ],
-    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q16-profundo-fiodor-dostoievski-un-m-lectura-7-c5d5760df853a4.jpg",
+    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-franz-kafka-no-_mydx2uih_story_historia_9x16.jpg",
     "status": "pending",
-    "publishedAt": null,
-    "externalMediaId": null,
-    "permalink": null,
-    "addedAt": "2026-12-29T02:17:48.704Z"
+    "addedAt": "2027-01-02T04:24:00.361Z"
+  },
+  {
+    "id": "deep-8273309d-b3ce-4b8e-924a-f394da20a21b-studio",
+    "localPostId": "deep-8273309d-b3ce-4b8e-924a-f394da20a21b",
+    "quoteId": "codex:21",
+    "title": "Henry David Thoreau — Los dos lados del banco",
+    "author": "Henry David Thoreau",
+    "pillar": "a_pie_de_pagina",
+    "kind": "carousel",
+    "preferredSlot": "midday",
+    "caption": "Los dos lados del banco (relato original de Tinta en Pausa).\n\n«Quien piensa o trabaja está siempre solo, esté donde esté.»\n\nHenry David Thoreau · Walden · Soledad\n\n¿En qué momento de tu trabajo agradeces una segunda mirada?\n\nFuente · Henry David Thoreau, Walden · Soledad · Traducción editorial de la edición citada · https://www.gutenberg.org/cache/epub/205/pg205.txt\n\n#henrydavidthoreau #filosofiapractica #literatura #reflexionesprofundas #lecturalenta #citasdelibros #tintaenpausa",
+    "mediaUrls": [
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-henry-david-tho_mydx36np_s1_slide_01.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-henry-david-tho_mydx36np_s2_slide_02.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-henry-david-tho_mydx36np_s3_slide_03.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-henry-david-tho_mydx36np_s4_slide_04.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-henry-david-tho_mydx36np_s5_slide_05.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-henry-david-tho_mydx36np_s6_slide_06.jpg"
+    ],
+    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-henry-david-tho_mydx36np_story_historia_9x16.jpg",
+    "status": "pending",
+    "addedAt": "2027-01-02T04:24:16.354Z"
+  },
+  {
+    "id": "reel-v2-nocturno-03-studio",
+    "localPostId": "reel-v2-nocturno-03",
+    "title": "Pausa Nocturna — Arthur Schopenhauer",
+    "author": "Arthur Schopenhauer",
+    "pillar": "pausa_nocturna",
+    "kind": "reel",
+    "preferredSlot": "night",
+    "caption": "«La soledad es la suerte de todos los espíritus excelentes.»\nArthur Schopenhauer — Parerga y paralipómena\n\nA veces pensar despacio empieza por cerrar el resto del día.\n\n#filosofia #literatura #pensardespacio #lecturas #tintaenpausa",
+    "mediaUrls": [
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-pliego-terracota_mydx1vyo_s1_reel.mp4"
+    ],
+    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-pliego-terracota_mydx1vyo_story_historia_9x16.jpg",
+    "status": "pending",
+    "addedAt": "2027-01-02T04:23:12.024Z"
+  },
+  {
+    "id": "deep-263dd693-5cf0-476d-a7e2-8c6d272156b0-studio",
+    "localPostId": "deep-263dd693-5cf0-476d-a7e2-8c6d272156b0",
+    "quoteId": "codex:14",
+    "title": "Friedrich Nietzsche — Un minuto más ante el abismo",
+    "author": "Friedrich Nietzsche",
+    "pillar": "a_pie_de_pagina",
+    "kind": "carousel",
+    "preferredSlot": "morning",
+    "caption": "Un minuto más ante el abismo\n\n«Y si miras largo tiempo a un abismo, el abismo también mirará dentro de ti.»\n\nFriedrich Nietzsche · Más allá del bien y del mal · § 146\n\nLa curiosidad suele avisar que empieza. Cuesta más reconocer el momento en que ha dejado de servirnos.\n\n¿Qué señal te invita a apartar la vista?\n\nFuente · Friedrich Nietzsche, Más allá del bien y del mal · § 146 · Traducción editorial de la edición citada · https://www.gutenberg.org/cache/epub/4363/pg4363.txt\n\n#friedrichnietzsche #literaturaclasica #pensamiento #notasdelibros #culturaliteraria #pensardespacio #tintaenpausa",
+    "mediaUrls": [
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-friedrich-nietz_mydx3j3i_s1_slide_01.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-friedrich-nietz_mydx3j3i_s2_slide_02.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-friedrich-nietz_mydx3j3i_s3_slide_03.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-friedrich-nietz_mydx3j3i_s4_slide_04.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-friedrich-nietz_mydx3j3i_s5_slide_05.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-friedrich-nietz_mydx3j3i_s6_slide_06.jpg"
+    ],
+    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-friedrich-nietz_mydx3j3i_story_historia_9x16.jpg",
+    "status": "pending",
+    "addedAt": "2027-01-02T04:24:31.504Z"
   },
   {
     "id": "q14-profundo-jorge-luis-borges-siemp",
@@ -411,27 +490,89 @@
     "addedAt": "2026-12-29T01:49:34.760Z"
   },
   {
-    "id": "q18-profundo-albert-camus-la-verdade",
-    "title": "Albert Camus — El futuro se entrega hoy",
-    "author": "Albert Camus",
+    "id": "reel-v2-nocturno-04-studio",
+    "localPostId": "reel-v2-nocturno-04",
+    "title": "Pausa Nocturna — Emil Cioran",
+    "author": "Emil Cioran",
+    "pillar": "pausa_nocturna",
+    "kind": "reel",
+    "preferredSlot": "night",
+    "caption": "«Escribir es una manera de librarse de las obsesiones sin llegar a curarse del todo.»\nEmil Cioran — Cuadernos (1957–1972)\n\nGuárdalo para volver a esta calma en voz baja.\n\n#filosofia #literatura #pensardespacio #lecturas #tintaenpausa",
+    "mediaUrls": [
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-ventana-ciruela_mydx2asi_s1_reel.mp4"
+    ],
+    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-ventana-ciruela_mydx2asi_story_historia_9x16.jpg",
+    "status": "pending",
+    "addedAt": "2027-01-02T04:23:45.201Z"
+  },
+  {
+    "id": "q16-profundo-fiodor-dostoievski-un-m",
+    "title": "Fiódor Dostoievski — Un minuto que dura una vida",
+    "author": "Fiódor Dostoievski",
     "pillar": "a_pie_de_pagina",
     "kind": "carousel",
-    "preferredSlot": "night",
-    "caption": "El futuro se entrega hoy\n\n«La verdadera generosidad hacia el futuro consiste en entregarlo todo al presente.»\n\nAlbert Camus · El hombre rebelde\n\nEntregar algo al presente implica darle tiempo y trabajo a personas y tareas que existen, incluso sin conocer el resultado.\n\n¿Qué dejarás hecho para alguien que aún no llega?\n\n#albertcamus #estoicismo #pensamiento #notasdelibros #culturaliteraria #pensardespacio #tintaenpausa",
+    "preferredSlot": "morning",
+    "caption": "Un minuto que dura una vida\n\n«Un minuto entero de dicha; ¿acaso es poco para toda la vida de un hombre?»\n\nFiódor Dostoievski · Noches blancas\n\nLa paradoja permite que un momento breve pese mucho. También deja sitio a la tristeza de que haya terminado.\n\n¿Qué instante te sigue acompañando?\n\n#fiodordostoievski #estoicismo #pensamiento #notasdelibros #culturaliteraria #pensardespacio #tintaenpausa",
     "mediaUrls": [
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q18-profundo-albert-camus-la-verdade-lectura-1-941846fc1a7ddd.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q18-profundo-albert-camus-la-verdade-lectura-2-422c436bfedd46.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q18-profundo-albert-camus-la-verdade-lectura-3-f15f6fdedb16c2.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q18-profundo-albert-camus-la-verdade-lectura-4-b223e0fe6d6cf0.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q18-profundo-albert-camus-la-verdade-lectura-5-058107e5ff7c50.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q18-profundo-albert-camus-la-verdade-lectura-6-53573e2cb9a1ae.jpg"
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q16-profundo-fiodor-dostoievski-un-m-lectura-1-29b891d502b55a.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q16-profundo-fiodor-dostoievski-un-m-lectura-2-b945259fb2e46d.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q16-profundo-fiodor-dostoievski-un-m-lectura-3-56810449561cf5.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q16-profundo-fiodor-dostoievski-un-m-lectura-4-9429dbc4bf2b22.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q16-profundo-fiodor-dostoievski-un-m-lectura-5-429fe03dcbe423.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q16-profundo-fiodor-dostoievski-un-m-lectura-6-314f406ab75adc.jpg"
     ],
-    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q18-profundo-albert-camus-la-verdade-lectura-7-a03fbd4a3ab36c.jpg",
+    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q16-profundo-fiodor-dostoievski-un-m-lectura-7-c5d5760df853a4.jpg",
     "status": "pending",
     "publishedAt": null,
     "externalMediaId": null,
     "permalink": null,
-    "addedAt": "2026-12-29T02:17:49.785Z"
+    "addedAt": "2026-12-29T02:17:48.704Z"
+  },
+  {
+    "id": "q19-profundo-albert-camus-el-otono-e",
+    "title": "Albert Camus — Ver flores cuando caen las hojas",
+    "author": "Albert Camus",
+    "pillar": "a_pie_de_pagina",
+    "kind": "carousel",
+    "preferredSlot": "midday",
+    "caption": "Ver flores cuando caen las hojas\n\n«El otoño es una segunda primavera donde cada hoja es una flor.»\n\nAlbert Camus · Carnets\n\nLlamar flor a la hoja cambia qué vemos en la caída. El color pertenece a un momento que también va a terminar.\n\n¿Qué belleza solo aparece cuando algo termina?\n\n#albertcamus #filosofiapractica #literatura #reflexionesprofundas #lecturalenta #citasdelibros #tintaenpausa",
+    "mediaUrls": [
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q19-profundo-albert-camus-el-otono-e-lectura-1-4ed863dc15154a.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q19-profundo-albert-camus-el-otono-e-lectura-2-dcc7a047e421f6.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q19-profundo-albert-camus-el-otono-e-lectura-3-927816927cea0d.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q19-profundo-albert-camus-el-otono-e-lectura-4-27f9fb660e90d6.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q19-profundo-albert-camus-el-otono-e-lectura-5-228b60a730e5b1.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q19-profundo-albert-camus-el-otono-e-lectura-6-0b62f0717b72f8.jpg"
+    ],
+    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q19-profundo-albert-camus-el-otono-e-lectura-7-c7c76ac15b0ff8.jpg",
+    "status": "pending",
+    "publishedAt": null,
+    "externalMediaId": null,
+    "permalink": null,
+    "addedAt": "2026-12-29T02:17:50.411Z"
+  },
+  {
+    "id": "q15-profundo-seneca-no-es-que-tengam",
+    "title": "Séneca — ¿Adónde se fue el día?",
+    "author": "Séneca",
+    "pillar": "a_pie_de_pagina",
+    "kind": "carousel",
+    "preferredSlot": "night",
+    "caption": "¿Adónde se fue el día?\n\n«No es que tengamos poco tiempo, sino que perdemos mucho.»\n\nSéneca · Sobre la brevedad de la vida\n\nLa diferencia obliga a mirar el uso de las horas. Parte del día puede disolverse entre encargos y consentimientos que apenas recordamos.\n\n¿Qué horas de esta semana quieres recuperar?\n\n#seneca #filosofiapractica #literatura #reflexionesprofundas #lecturalenta #citasdelibros #tintaenpausa",
+    "mediaUrls": [
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q15-profundo-seneca-no-es-que-tengam-lectura-1-89e3c199ac0041.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q15-profundo-seneca-no-es-que-tengam-lectura-2-4aca324a630230.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q15-profundo-seneca-no-es-que-tengam-lectura-3-5a7c92dd494e44.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q15-profundo-seneca-no-es-que-tengam-lectura-4-90e30c5f48e993.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q15-profundo-seneca-no-es-que-tengam-lectura-5-8ce0bb1410c719.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q15-profundo-seneca-no-es-que-tengam-lectura-6-1246fe7260bfbf.jpg"
+    ],
+    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q15-profundo-seneca-no-es-que-tengam-lectura-7-6f4de9d55b6bc5.jpg",
+    "status": "pending",
+    "publishedAt": null,
+    "externalMediaId": null,
+    "permalink": null,
+    "addedAt": "2026-12-29T01:49:35.284Z"
   },
   {
     "id": "q20-profundo-friedrich-nietzsche-qui",
@@ -480,12 +621,35 @@
     "addedAt": "2026-12-29T02:17:49.236Z"
   },
   {
+    "id": "q18-profundo-albert-camus-la-verdade",
+    "title": "Albert Camus — El futuro se entrega hoy",
+    "author": "Albert Camus",
+    "pillar": "a_pie_de_pagina",
+    "kind": "carousel",
+    "preferredSlot": "night",
+    "caption": "El futuro se entrega hoy\n\n«La verdadera generosidad hacia el futuro consiste en entregarlo todo al presente.»\n\nAlbert Camus · El hombre rebelde\n\nEntregar algo al presente implica darle tiempo y trabajo a personas y tareas que existen, incluso sin conocer el resultado.\n\n¿Qué dejarás hecho para alguien que aún no llega?\n\n#albertcamus #estoicismo #pensamiento #notasdelibros #culturaliteraria #pensardespacio #tintaenpausa",
+    "mediaUrls": [
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q18-profundo-albert-camus-la-verdade-lectura-1-941846fc1a7ddd.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q18-profundo-albert-camus-la-verdade-lectura-2-422c436bfedd46.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q18-profundo-albert-camus-la-verdade-lectura-3-f15f6fdedb16c2.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q18-profundo-albert-camus-la-verdade-lectura-4-b223e0fe6d6cf0.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q18-profundo-albert-camus-la-verdade-lectura-5-058107e5ff7c50.jpg",
+      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q18-profundo-albert-camus-la-verdade-lectura-6-53573e2cb9a1ae.jpg"
+    ],
+    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q18-profundo-albert-camus-la-verdade-lectura-7-a03fbd4a3ab36c.jpg",
+    "status": "pending",
+    "publishedAt": null,
+    "externalMediaId": null,
+    "permalink": null,
+    "addedAt": "2026-12-29T02:17:49.785Z"
+  },
+  {
     "id": "q21-profundo-franz-kafka-la-juventud",
     "title": "Franz Kafka — Volver a mirar la misma calle",
     "author": "Franz Kafka",
     "pillar": "a_pie_de_pagina",
     "kind": "carousel",
-    "preferredSlot": "night",
+    "preferredSlot": "morning",
     "caption": "Volver a mirar la misma calle\n\n«La juventud es feliz porque tiene la capacidad de ver la belleza. Cualquiera que conserve esa capacidad nunca envejece.»\n\nFranz Kafka · Conversaciones con Kafka (Gustav Janouch)\n\nLa juventud cambia de sentido a mitad del pasaje. Pasa de ser una edad a nombrar una forma de prestar atención.\n\n¿Cuándo fue la última vez que algo familiar te sorprendió?\n\n#franzkafka #estoicismo #pensamiento #notasdelibros #culturaliteraria #pensardespacio #tintaenpausa",
     "mediaUrls": [
       "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q21-profundo-franz-kafka-la-juventud-lectura-1-d46910bd1d5b0b.jpg",
@@ -501,169 +665,5 @@
     "externalMediaId": null,
     "permalink": null,
     "addedAt": "2026-12-29T02:17:52.477Z"
-  },
-  {
-    "id": "q19-profundo-albert-camus-el-otono-e",
-    "title": "Albert Camus — Ver flores cuando caen las hojas",
-    "author": "Albert Camus",
-    "pillar": "a_pie_de_pagina",
-    "kind": "carousel",
-    "preferredSlot": "midday",
-    "caption": "Ver flores cuando caen las hojas\n\n«El otoño es una segunda primavera donde cada hoja es una flor.»\n\nAlbert Camus · Carnets\n\nLlamar flor a la hoja cambia qué vemos en la caída. El color pertenece a un momento que también va a terminar.\n\n¿Qué belleza solo aparece cuando algo termina?\n\n#albertcamus #filosofiapractica #literatura #reflexionesprofundas #lecturalenta #citasdelibros #tintaenpausa",
-    "mediaUrls": [
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q19-profundo-albert-camus-el-otono-e-lectura-1-4ed863dc15154a.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q19-profundo-albert-camus-el-otono-e-lectura-2-dcc7a047e421f6.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q19-profundo-albert-camus-el-otono-e-lectura-3-927816927cea0d.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q19-profundo-albert-camus-el-otono-e-lectura-4-27f9fb660e90d6.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q19-profundo-albert-camus-el-otono-e-lectura-5-228b60a730e5b1.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q19-profundo-albert-camus-el-otono-e-lectura-6-0b62f0717b72f8.jpg"
-    ],
-    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/q19-profundo-albert-camus-el-otono-e-lectura-7-c7c76ac15b0ff8.jpg",
-    "status": "pending",
-    "publishedAt": null,
-    "externalMediaId": null,
-    "permalink": null,
-    "addedAt": "2026-12-29T02:17:50.411Z"
-  },
-  {
-    "id": "reel-v2-nocturno-01-studio",
-    "localPostId": "reel-v2-nocturno-01",
-    "title": "Pausa Nocturna — Marco Aurelio",
-    "author": "Marco Aurelio",
-    "pillar": "pausa_nocturna",
-    "kind": "reel",
-    "preferredSlot": "night",
-    "caption": "«Mira hacia adentro. En tu interior está la fuente del bien, que nunca dejará de brotar si nunca dejas de cavar.»\nMarco Aurelio — Meditaciones\n\nGuárdalo para volver a esta pausa cuando el día acelere.\n\n#filosofia #literatura #pensardespacio #lecturas #tintaenpausa",
-    "mediaUrls": [
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-botanica-bosque_mydwr5ac_s1_reel.mp4"
-    ],
-    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-botanica-bosque_mydwr5ac_story_historia_9x16.jpg",
-    "status": "published",
-    "addedAt": "2027-01-02T04:14:51.468Z",
-    "slot": "immediate",
-    "slotDate": "2027-01-01",
-    "runId": "53247521103",
-    "trigger": "manual",
-    "attemptedAt": "2027-01-02T04:22:03.496Z",
-    "publishedAt": "2027-01-02T04:22:13.992Z",
-    "externalMediaId": "18125297470990506",
-    "permalink": "https://www.instagram.com/reel/DhrgdljOitI/",
-    "storyMediaId": "18133788425483212",
-    "storyStatus": "published",
-    "recovered": false
-  },
-  {
-    "id": "reel-v2-nocturno-02-studio",
-    "localPostId": "reel-v2-nocturno-02",
-    "title": "Pausa Nocturna — Fernando Pessoa",
-    "author": "Fernando Pessoa",
-    "pillar": "pausa_nocturna",
-    "kind": "reel",
-    "preferredSlot": "night",
-    "caption": "«La literatura es la prueba de que la vida no basta.»\nFernando Pessoa — Páginas de estética y de teoría literaria\n\nPensar despacio también es una forma de descanso.\n\n#filosofia #literatura #pensardespacio #lecturas #tintaenpausa",
-    "mediaUrls": [
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-fotograma-marino_mydwrsi9_s1_reel.mp4"
-    ],
-    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-fotograma-marino_mydwrsi9_story_historia_9x16.jpg",
-    "status": "pending",
-    "addedAt": "2027-01-02T04:15:32.692Z"
-  },
-  {
-    "id": "reel-v2-nocturno-03-studio",
-    "localPostId": "reel-v2-nocturno-03",
-    "title": "Pausa Nocturna — Arthur Schopenhauer",
-    "author": "Arthur Schopenhauer",
-    "pillar": "pausa_nocturna",
-    "kind": "reel",
-    "preferredSlot": "night",
-    "caption": "«La soledad es la suerte de todos los espíritus excelentes.»\nArthur Schopenhauer — Parerga y paralipómena\n\nA veces pensar despacio empieza por cerrar el resto del día.\n\n#filosofia #literatura #pensardespacio #lecturas #tintaenpausa",
-    "mediaUrls": [
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-pliego-terracota_mydx1vyo_s1_reel.mp4"
-    ],
-    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-pliego-terracota_mydx1vyo_story_historia_9x16.jpg",
-    "status": "pending",
-    "addedAt": "2027-01-02T04:23:12.024Z"
-  },
-  {
-    "id": "reel-v2-nocturno-04-studio",
-    "localPostId": "reel-v2-nocturno-04",
-    "title": "Pausa Nocturna — Emil Cioran",
-    "author": "Emil Cioran",
-    "pillar": "pausa_nocturna",
-    "kind": "reel",
-    "preferredSlot": "night",
-    "caption": "«Escribir es una manera de librarse de las obsesiones sin llegar a curarse del todo.»\nEmil Cioran — Cuadernos (1957–1972)\n\nGuárdalo para volver a esta calma en voz baja.\n\n#filosofia #literatura #pensardespacio #lecturas #tintaenpausa",
-    "mediaUrls": [
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-ventana-ciruela_mydx2asi_s1_reel.mp4"
-    ],
-    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/reel-v2-ventana-ciruela_mydx2asi_story_historia_9x16.jpg",
-    "status": "pending",
-    "addedAt": "2027-01-02T04:23:45.201Z"
-  },
-  {
-    "id": "deep-d0514c08-2bbf-41fb-afe7-7baaf8397da8-studio",
-    "localPostId": "deep-d0514c08-2bbf-41fb-afe7-7baaf8397da8",
-    "quoteId": "codex:24",
-    "title": "Franz Kafka — La salida que Kafka cierra",
-    "author": "Franz Kafka",
-    "pillar": "a_pie_de_pagina",
-    "kind": "carousel",
-    "preferredSlot": "morning",
-    "caption": "La salida que Kafka cierra\n\n«No era un sueño.»\n\nFranz Kafka · La metamorfosis · I\n\nUna vez descartado el sueño, toca averiguar cómo transcurre una mañana ordinaria dentro de lo imposible.\n\n¿Qué da más miedo, la transformación o la rutina que continúa?\n\nFuente · Franz Kafka, La metamorfosis · I · Traducción editorial de la edición citada · https://www.gutenberg.org/cache/epub/22367/pg22367.txt\n\n#franzkafka #filosofiapractica #literatura #reflexionesprofundas #lecturalenta #citasdelibros #tintaenpausa",
-    "mediaUrls": [
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-franz-kafka-no-_mydx2uih_s1_slide_01.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-franz-kafka-no-_mydx2uih_s2_slide_02.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-franz-kafka-no-_mydx2uih_s3_slide_03.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-franz-kafka-no-_mydx2uih_s4_slide_04.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-franz-kafka-no-_mydx2uih_s5_slide_05.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-franz-kafka-no-_mydx2uih_s6_slide_06.jpg"
-    ],
-    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-franz-kafka-no-_mydx2uih_story_historia_9x16.jpg",
-    "status": "pending",
-    "addedAt": "2027-01-02T04:24:00.361Z"
-  },
-  {
-    "id": "deep-8273309d-b3ce-4b8e-924a-f394da20a21b-studio",
-    "localPostId": "deep-8273309d-b3ce-4b8e-924a-f394da20a21b",
-    "quoteId": "codex:21",
-    "title": "Henry David Thoreau — Los dos lados del banco",
-    "author": "Henry David Thoreau",
-    "pillar": "a_pie_de_pagina",
-    "kind": "carousel",
-    "preferredSlot": "midday",
-    "caption": "Los dos lados del banco (relato original de Tinta en Pausa).\n\n«Quien piensa o trabaja está siempre solo, esté donde esté.»\n\nHenry David Thoreau · Walden · Soledad\n\n¿En qué momento de tu trabajo agradeces una segunda mirada?\n\nFuente · Henry David Thoreau, Walden · Soledad · Traducción editorial de la edición citada · https://www.gutenberg.org/cache/epub/205/pg205.txt\n\n#henrydavidthoreau #filosofiapractica #literatura #reflexionesprofundas #lecturalenta #citasdelibros #tintaenpausa",
-    "mediaUrls": [
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-henry-david-tho_mydx36np_s1_slide_01.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-henry-david-tho_mydx36np_s2_slide_02.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-henry-david-tho_mydx36np_s3_slide_03.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-henry-david-tho_mydx36np_s4_slide_04.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-henry-david-tho_mydx36np_s5_slide_05.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-henry-david-tho_mydx36np_s6_slide_06.jpg"
-    ],
-    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-henry-david-tho_mydx36np_story_historia_9x16.jpg",
-    "status": "pending",
-    "addedAt": "2027-01-02T04:24:16.354Z"
-  },
-  {
-    "id": "deep-263dd693-5cf0-476d-a7e2-8c6d272156b0-studio",
-    "localPostId": "deep-263dd693-5cf0-476d-a7e2-8c6d272156b0",
-    "quoteId": "codex:14",
-    "title": "Friedrich Nietzsche — Un minuto más ante el abismo",
-    "author": "Friedrich Nietzsche",
-    "pillar": "a_pie_de_pagina",
-    "kind": "carousel",
-    "preferredSlot": "morning",
-    "caption": "Un minuto más ante el abismo\n\n«Y si miras largo tiempo a un abismo, el abismo también mirará dentro de ti.»\n\nFriedrich Nietzsche · Más allá del bien y del mal · § 146\n\nLa curiosidad suele avisar que empieza. Cuesta más reconocer el momento en que ha dejado de servirnos.\n\n¿Qué señal te invita a apartar la vista?\n\nFuente · Friedrich Nietzsche, Más allá del bien y del mal · § 146 · Traducción editorial de la edición citada · https://www.gutenberg.org/cache/epub/4363/pg4363.txt\n\n#friedrichnietzsche #literaturaclasica #pensamiento #notasdelibros #culturaliteraria #pensardespacio #tintaenpausa",
-    "mediaUrls": [
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-friedrich-nietz_mydx3j3i_s1_slide_01.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-friedrich-nietz_mydx3j3i_s2_slide_02.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-friedrich-nietz_mydx3j3i_s3_slide_03.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-friedrich-nietz_mydx3j3i_s4_slide_04.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-friedrich-nietz_mydx3j3i_s5_slide_05.jpg",
-      "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-friedrich-nietz_mydx3j3i_s6_slide_06.jpg"
-    ],
-    "storyUrl": "https://github.com/jyfc101272-beep/tinta-en-pausa-nube/releases/download/tinta-en-pausa-media/profundo-friedrich-nietz_mydx3j3i_story_historia_9x16.jpg",
-    "status": "pending",
-    "addedAt": "2027-01-02T04:24:31.504Z"
   }
 ]
