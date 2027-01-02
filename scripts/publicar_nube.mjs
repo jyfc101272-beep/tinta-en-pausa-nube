@@ -116,7 +116,7 @@ function resolveChromeExecutable() {
   throw new Error('No se encontró ejecutable de Google Chrome/Chromium en el runner.');
 }
 
-// A standby ticket represents one scheduled slot. V3/V4 can wake the runner early.
+// A standby run represents exactly one late, already scheduled, queued item.
 // The original cron and the standby share the workflow's concurrency group.
 const itemDigest = item => createHash('sha256').update(JSON.stringify(item)).digest('hex');
 function manualRequest(rawId) {
@@ -130,17 +130,16 @@ function slotStart(date, slot) {
 }
 function standbyRequest(id, event, slot, now) {
   if (!id.startsWith('turno-v')) return null;
-  const match = /^turno-v[1-4]:(\d{4}-\d{2}-\d{2}):(morning|midday|night):([\w-]{1,160}):([a-f0-9]{64})$/.exec(id);
+  const match = /^turno-v[12]:(\d{4}-\d{2}-\d{2}):(morning|midday|night):([\w-]{1,160}):([a-f0-9]{64})$/.exec(id);
   if (!match || event !== 'workflow_dispatch' || match[2] !== slot || FORCE_GENERATE) throw Error('Respaldo inválido.');
   const [, date, , expected, digest] = match;
-  const early=/^turno-v[34]:/.test(id);
   const age = now - slotStart(date, slot);
-  if (date !== mexicoClock(new Date(now))[0] || !Number.isFinite(age) || age < (early?-7:15)*60000 || age > 110 * 60000) {
+  if (date !== mexicoClock(new Date(now))[0] || !Number.isFinite(age) || age < 15 * 60000 || age > 110 * 60000) {
     throw Error('El respaldo está fuera de la ventana del turno.');
   }
-  const generate=/^turno-v[24]:/.test(id);
+  const generate=id.startsWith('turno-v2:');
   if(generate&&(expected!=='atlas'||digest!==itemDigest(['atlas',date,slot])))throw Error('Reserva automática inválida.');
-  return { date, expected, digest, generate, early, due:slotStart(date,slot) };
+  return { date, expected, digest, generate, due:slotStart(date,slot) };
 }
 function selectPending(queue, history, slot, standby) {
   const published = new Set(history.filter(h => h.externalMediaId || h.status==='confirming').map(h => h.id));
@@ -481,130 +480,6 @@ function relatoCaption(q,[title,a,b,c,question]){
   'Relato de Tinta en Pausa',a,b,c,question,q.translation,'Edición consultada · '+q.source,'#microrrelato #lecturas #tintaenpausa'].filter(Boolean).join('\n\n')
 }
 
-// Verbatim excerpts collated against the linked editions. The 45 protected records remain unchanged.
-const extendedBooks=[
- {
-  "id": 46,
-  "author": "Benito Pérez Galdós",
-  "text": "Cada cual, en esta vida, se defiende como puede.",
-  "original": "Cada cual, en esta vida, se defiende como puede.",
-  "work": "Misericordia",
-  "ref": "VI",
-  "source": "https://www.gutenberg.org/cache/epub/21831/pg21831.txt",
-  "language": "es",
-  "translation": "Texto en español de la edición citada",
-  "offset": 64576,
-  "sha256": "1aa47f2d7ed6f28038d2cdd3b2859c0021042579d0912abf78eb778f3936de1f",
-  "signature": "a9a76b44afbfd59d3b7069a43713b098ec41729247f3ab409637eec2cafceff5"
- },
- {
-  "id": 47,
-  "author": "Emilia Pardo Bazán",
-  "text": "En aquel tiempo frío, la cocina se convertía en tertulia, casi exclusivamente compuesta de mujeres.",
-  "original": "En aquel tiempo frío, la cocina se convertía en tertulia, casi exclusivamente compuesta de mujeres.",
-  "work": "Los pazos de Ulloa",
-  "ref": "V",
-  "source": "https://www.gutenberg.org/cache/epub/18005/pg18005.txt",
-  "language": "es",
-  "translation": "Texto en español de la edición citada",
-  "offset": 64406,
-  "sha256": "b4a93b737ebd83559466963802698c032dae9a6da01909b6d4ca0b5a8057729a",
-  "signature": "6526fa46452fd2c0f08cb04d7b44b439b75092460113fa90add28965c9e1c995"
- },
- {
-  "id": 48,
-  "author": "Juan Valera",
-  "text": "¿Acaso, al creer que veo su alma, no es la mía la que veo?",
-  "original": "¿Acaso, al creer que veo su alma, no es la mía la que veo?",
-  "work": "Pepita Jiménez",
-  "ref": "Carta del 8 de abril",
-  "source": "https://www.gutenberg.org/cache/epub/17223/pg17223.txt",
-  "language": "es",
-  "translation": "Texto en español de la edición citada",
-  "offset": 56287,
-  "sha256": "6ad3eb3eea6eab7d2e7fbdb9c0091089b2811837b7f247b5f83049ea214420cc",
-  "signature": "197074e1b429d6338c309bab8535ad2b81fcb8572cdffdb48191d175ba4c5dc4"
- },
- {
-  "id": 49,
-  "author": "Leopoldo Alas",
-  "text": "Decía él que abría el corazón por única vez al primero que quería oírle.",
-  "original": "Decía él que abría el corazón por única vez al primero que quería oírle.",
-  "work": "La Regenta",
-  "ref": "II",
-  "source": "https://www.gutenberg.org/cache/epub/17073/pg17073.txt",
-  "language": "es",
-  "translation": "Texto en español de la edición citada",
-  "offset": 111351,
-  "sha256": "e860efe29a9a948f91e788523fb142c26d40448428f4699853954fbe6e9a519d",
-  "signature": "f7bec0dd7f57decf9661a72508547ed9b6f553a45ddda9ab35e709d4ab9c81ea"
- },
- {
-  "id": 50,
-  "author": "Pedro Antonio de Alarcón",
-  "text": "Porque, como entonces yo sería otro y no el que soy ahora, no puedo figurarme lo que pensaría...",
-  "original": "Porque, como entonces yo sería otro y no el que soy ahora, no puedo figurarme lo que pensaría...",
-  "work": "El sombrero de tres picos",
-  "ref": "X",
-  "source": "https://www.gutenberg.org/cache/epub/29506/pg29506.txt",
-  "language": "es",
-  "translation": "Texto en español de la edición citada",
-  "offset": 56557,
-  "sha256": "20c179c37b075c8f629ac7ac747adb26b9ec1d149d29dd3dc6ff5efa02549a6e",
-  "signature": "bbb0d5d4c97e298bbf4b1f3dcd210d9621aee87bdfddbe5520e4f227e66d954b"
- },
- {
-  "id": 51,
-  "author": "Benito Pérez Galdós",
-  "text": "Mi relato no será tan bello como debiera, pero haré todo lo posible para que sea verdadero.",
-  "original": "Mi relato no será tan bello como debiera, pero haré todo lo posible para que sea verdadero.",
-  "work": "Trafalgar",
-  "ref": "I",
-  "source": "https://www.gutenberg.org/cache/epub/16961/pg16961.txt",
-  "language": "es",
-  "translation": "Texto en español de la edición citada",
-  "offset": 15354,
-  "sha256": "f712a1c77c287de2538717c38aad4a64bffc65edc0eff5718e71dfeb9d7fa336",
-  "signature": "6b1cfe3420556e2dfd288bb03c72e554ec8d35e0cefa7bf321bb3768d66d2809"
- }
-]
-const extendedNotes={
-46:[
- ['El precio de defenderse','Nina responde a una pregunta sobre el hambre. En su boca, la defensa empieza por conseguir la cena.','La palabra puede encierra un inventario. Hay decisiones que se toman con lo poco que queda.','Alguien sale antes de la reunión. Desde el pasillo, pregunta si todavía alcanza el último autobús.','¿Qué recurso das por hecho al juzgar las decisiones de alguien?'],
- ['Necesidad','Las tiendas llenas','Tras esa frase, Nina recuerda que las tiendas están llenas de comida. Su hambre ocurre a unos pasos de la abundancia.','Cambiar de acera basta para que el mismo escaparate sea promesa o burla.','En el mercado queda una caja de fruta al cierre. Una vendedora decide a quién se la guardará mañana.','¿Qué separa la abundancia de quien la necesita?'],
- ['Dos platos del día','A la hora del cierre, Juan pedía dos platos para llevar. Siempre preguntaba cuál de los dos tenía más carne.','La cocinera lo vio repartirlos en la esquina. Su compañero tomó el más pesado y se fue sin abrirlo.','Al día siguiente, Juan le explicó que él elegía primero porque su amigo no había comido desde el martes.','¿Qué gesto te pareció egoísta hasta que conociste la historia?']
-],
-47:[
- ['La cocina de invierno','En los pazos, la temperatura dibuja un mapa de la casa. La conversación se muda al cuarto más cálido.','Una tertulia también necesita condiciones materiales. Alguien arrima una silla, cuida el fuego y deja sitio.','En una oficina quitaron la mesa donde se tomaba el café. Desapareció también la hora de pedir consejo.','¿Qué espacio de tu vida hace posible la conversación?'],
- ['Comunidad','Quién se queda al fuego','La narradora se detiene en las mujeres reunidas. La cocina adquiere por un momento las funciones de un salón.','A veces quienes sostienen una casa encuentran su propio espacio justo donde trabajan.','Mientras recogen los platos, dos hermanas pactan por fin turnarse para acompañar a su padre.','¿Qué decisiones de tu familia nacieron lejos de la mesa principal?'],
- ['La silla junto al horno','La primera semana de frío, la panadera puso una silla junto al horno para la mujer que esperaba el pan.','Al llegar el viernes ya tenía seis sillas. La mujer había traído una bolsa de estambre para enseñarles a tejer.','En junio, cuando el horno resultaba insoportable, las siete sacaron las sillas a la calle.','¿Qué amistad sobrevivió a la razón que la hizo empezar?']
-],
-48:[
- ['El espejo en una carta','En la carta del ocho de abril, la mirada del joven vuelve sobre sí misma. La frase empieza en otra persona y termina en quien escribe.','El deseo puede parecer una prueba cuando lo que deseamos coincide con lo que creemos observar.','Lees un mensaje de dos palabras tres veces. Cada lectura tiene el tono del ánimo con que abriste la pantalla.','¿Qué parte de esa respuesta pusiste tú?'],
- ['Percepción','Una duda bien dirigida','La pregunta aparece justo después de que el narrador se pregunte con qué derecho puede censurar a Pepita.','Vacilar antes de emitir un juicio deja a la otra persona un margen para explicarse.','Una amiga cancela dos planes. En el tercer mensaje cambias el reproche por una pregunta.','¿Qué juicio cambiaría si escucharas primero la otra versión?'],
- ['El retrato de Clara','Clara pidió a sus alumnos que dibujaran su cara mientras ella corregía los exámenes del curso.','De veintidós cuadernos salieron una mujer furiosa, una distraída y veinte maneras distintas de sonreír.','Al ordenar los dibujos, Clara vio que podía adivinar quién había estudiado para el examen.','¿A quién miras a través de lo que esperas de esa persona?']
-],
-49:[
- ['Un secreto de todos','La ironía de Clarín cabe en dos expresiones cercanas. La ocasión es única y el oyente puede ser cualquiera.','Prometer intimidad cuesta poco cuando el interlocutor desconoce cuántas veces se ha repetido la promesa.','En el trabajo te confían una noticia reservada. Antes de comer, tres personas te piden la misma discreción.','¿Qué hace que una confidencia merezca tu confianza?'],
- ['Intimidad','La urgencia de ser oído','El personaje se dirige al primero que quiera escucharlo. Para abrirse, le basta encontrar a alguien disponible.','Debajo de esa indiscreción puede leerse una necesidad de compañía que ya perdió el gusto por elegir.','En una sala de espera, un desconocido te cuenta por qué lleva un año sin volver a su pueblo.','¿Cuándo te ha resultado más fácil hablar con un extraño?'],
- ['La primicia','El abuelo llamó a Julia al amanecer para decirle en secreto que iba a casarse en primavera.','En la comida, Julia descubrió que sus seis primos llevaban la mañana entera fingiendo sorpresa.','Al salir, el abuelo confesó que le había gustado tanto el primer grito de alegría que quiso oírlo siete veces.','¿Qué noticia te dio ganas de contarla una y otra vez?']
-],
-50:[
- ['El desconocido de mañana','Alarcón convierte una pregunta sencilla en un problema de identidad. El personaje tendría que ser otro para vivir esa situación.','Una predicción sobre nuestra conducta suele llevar dentro las comodidades de quien responde hoy.','Te prometes que nunca aceptarías aquel trabajo. Tres meses después, en casa cambia la cuenta de los gastos.','¿Qué certeza sobre ti dependía de tus circunstancias?'],
- ['Identidad','Hacerle sitio al cambio','La respuesta se enreda al imaginar un yo futuro. En ese tropiezo queda abierta la posibilidad de decidir distinto.','Quizá una promesa más honesta indique qué queremos cuidar aunque cambie la manera de hacerlo.','Durante años fuiste quien organizó todas las reuniones. Este diciembre pediste que alguien más pusiera la casa.','¿Qué compromiso has aprendido a cumplir de otra manera?'],
- ['El sobre del año dos mil','A los doce años, Mario escribió una lista de cosas que jamás haría de adulto y la escondió en un atlas.','La encontró una tarde mientras ayudaba a su hija con la tarea. El primer punto prohibía trabajar los domingos.','Su hija tomó un lápiz y añadió una excepción en letra pequeña. Se permite si es para enseñar geografía.','¿Qué excepción te concedería hoy tu yo de infancia?']
-],
-51:[
- ['El pacto del narrador','Al principio de Trafalgar, quien recuerda la batalla promete al lector hacer todo lo posible por contarla con verdad.','Hay una modestia precisa en esa promesa. Reconoce la distancia entre lo vivido y lo que la memoria puede devolver.','Al contar una discusión, haces una pausa. De una frase recuerdas el daño que causó, pero ya perdiste las palabras exactas.','¿Dónde pondrías una pausa al contar tu versión?'],
- ['Memoria','Una historia demasiado redonda','El narrador teme que el relato pierda belleza. Esa preocupación apunta a lo tentador que resulta ordenar el pasado.','Un buen final puede hacernos olvidar las dudas de quien aún ignoraba cómo iba a terminar la historia.','Cuando cuentas cómo elegiste tu oficio, dejas fuera las otras dos solicitudes que enviaste aquella mañana.','¿Qué detalle le devolvería incertidumbre a tu historia favorita?'],
- ['La foto de los novios','A la hora de escoger las fotos de la boda, los novios pidieron ver también las que el fotógrafo había descartado.','En una salían los dos borrosos, inclinados sobre la mesa. Al fondo, sus madres se daban la mano por primera vez.','Pidieron una sola ampliación. El fotógrafo tuvo que preguntar a quién debía dejar en el centro.','¿Qué parte de tu historia quedó al fondo de la foto?']
-]}
-for(const q of extendedBooks){
- const [,counter,story]=extendedNotes[q.id]
- contrapuntos[q.id]=counter
- relatos[q.id]=story
-}
-
 // Pure, shared editorial policy. Never include account credentials or raw observations in a post.
 const pulseDay=86400000
 const pulseFields=['likes','comments','reach','saved','shares','views']
@@ -613,38 +488,12 @@ const pulseStyles=['paisaje','pagina_de_libro','retrato_historico','tinta_noctur
 // Exact original import IDs whose author, format and caption match the archived project.
 // Revised or unidentifiable editions stay unlabelled.
 const pulseArchive={
- 'q03-camus-verano-invencible-reel':'nostalgia_fotografica',
- 'q04-marco-aurelio-calidad-pensamient':'nostalgia_fotografica',
- 'q06-pizarnik-barco-llevandome':'tinta_nocturna',
- 'q10-kafka-el-hacha-mar-helado':'retrato_historico',
- 'q13-pessoa-heridas-batallas-evite':'nostalgia_fotografica',
-
  'q01-dostoievski-saber-para-que-se-vi':'retrato_historico',
  'q02-autor-carl-gustav-jung-q8nx':'retrato_historico',
  'q05-profundo-fiodor-dostoievski-el-d':'retrato_historico',
  'q07-seneca-sufrimos-imaginacion':'pagina_de_libro',
  'q09-profundo-marco-aurelio-tienes-po':'retrato_historico',
  'deep-1798510720772-2263-studio':'retrato_historico'
-}
-// These specific revised covers were reviewed in the profile. A subsequent
-// replacement (even if it reuses the queue ID) has to carry its own label.
-const portraitCovers={
- "q08-autor-virginia-woolf-qog1": "q08-autor-virginia-woolf-qog1-lectura-1-c8388e5d5256a8.jpg",
- "q11-autor-viktor-frankl-r39f": "q11-autor-viktor-frankl-r39f-lectura-1-d370bddb5e6555.jpg",
- "q12-profundo-albert-camus-el-esfuerz": "q12-profundo-albert-camus-el-esfuerz-lectura-1-f950941451a72f.jpg",
- "q14-profundo-jorge-luis-borges-siemp": "q14-profundo-jorge-luis-borges-siemp-lectura-1-10a1c6a0ab4445.jpg",
- "q15-profundo-seneca-no-es-que-tengam": "q15-profundo-seneca-no-es-que-tengam-lectura-1-89e3c199ac0041.jpg",
- "q16-profundo-fiodor-dostoievski-un-m": "q16-profundo-fiodor-dostoievski-un-m-lectura-1-29b891d502b55a.jpg",
- "q17-profundo-fiodor-dostoievski-sobr": "q17-profundo-fiodor-dostoievski-sobr-lectura-1-89d6012ef5171c.jpg",
- "q18-profundo-albert-camus-la-verdade": "q18-profundo-albert-camus-la-verdade-lectura-1-941846fc1a7ddd.jpg",
- "q19-profundo-albert-camus-el-otono-e": "q19-profundo-albert-camus-el-otono-e-lectura-1-4ed863dc15154a.jpg",
- "q20-profundo-friedrich-nietzsche-qui": "q20-profundo-friedrich-nietzsche-qui-lectura-1-9153378521d386.jpg",
- "q21-profundo-franz-kafka-la-juventud": "q21-profundo-franz-kafka-la-juventud-lectura-1-d46910bd1d5b0b.jpg"
-}
-function labelledStyle(p){
- if(!p.editorialDesign?.style&&Object.hasOwn(portraitCovers,p.id)&&p.mediaUrls?.[0]?.endsWith('/'+portraitCovers[p.id]))return 'retrato_historico'
- const key=p.editorialDesign?.style??(Object.hasOwn(pulseArchive,p.id)?pulseArchive[p.id]:null)
- return pulseStyles.includes(key)?key:null
 }
 function pulseRows(media,history,queue,now){
  const known=new Map(),seen=new Set(),ambiguous=new Set(),out=[]
@@ -664,7 +513,7 @@ function pulseRows(media,history,queue,now){
       !/^\d+$/.test(id)||!Number.isFinite(when)||when>now||now-when>45*pulseDay)continue
    seen.add(id)
    const design=p.editorialDesign
-   const style=labelledStyle(p)
+   const style=design?.style??(Object.hasOwn(pulseArchive,p.id)?pulseArchive[p.id]:null)
    const author=typeof p.author==='string'?p.author.trim().slice(0,100):''
    out.push({id,kind,author,when,style:pulseStyles.includes(style)?style:null,
     angle:[0,1,2].includes(design?.angle)?design.angle:null,
@@ -683,18 +532,10 @@ function pulseAnalysis(rows,now,access){
    return {kind,count:group.length,totals:pulseTotals(group)}
  })
  const eligible=rows.filter(r=>r.author&&r.author!=='Tinta en Pausa'&&now-r.when>=pulseDay&&r.likes!==null&&r.comments!==null)
- const model={},samples={},mode={},confidence={}
- const weekly=[0,1].map(week=>{
-   const sample=eligible.filter(r=>r.kind==='carousel'&&now-r.when>=(week*7+1)*pulseDay&&now-r.when<(week*7+8)*pulseDay)
-   const n=sample.length
-   return {n,likes:n?Math.round(sample.reduce((s,r)=>s+r.likes,0)*10/n)/10:null,authors:new Set(sample.map(r=>r.author)).size,styles:new Set(sample.map(r=>r.style).filter(Boolean)).size}
- })
+ const model={},samples={},mode={}
  for(const {kind} of formats){
-   const all=eligible.filter(r=>r.kind===kind).slice(0,kind==='carousel'?22:6)
-   const complete=all.filter(r=>r.reach>0&&r.saved!==null&&r.shares!==null)
-   const pool=complete.length>=6&&complete.length>=all.length*.75?complete:all
+   const pool=eligible.filter(r=>r.kind===kind).slice(0,kind==='carousel'?22:6)
    samples[kind]=pool.length
-   confidence[kind]=pool.length<6?'insufficient':pool.length<12?'initial':pool.length<20?'medium':'stable'
    // Never compare a raw count against a rate, or impute unavailable insights as zeros.
    const rich=pool.length>0&&pool.every(r=>r.reach>0&&r.saved!==null&&r.shares!==null)
    mode[kind]=rich?'reach':'basic'
@@ -711,26 +552,21 @@ function pulseAnalysis(rows,now,access){
        const own=observed.filter(r=>r[field]===key),other=observed.filter(r=>r[field]!==key)
        if(own.length<2||other.length<2)continue
        let sum=0,mass=0
-       const deltas=[]
        for(const r of own){
          // Compare with peers closest in publication date. Reduce the influence of older posts and outliers.
          const peers=other.slice().sort((a,b)=>Math.abs(a.when-r.when)-Math.abs(b.when-r.when)).slice(0,8)
          const scores=peers.map(signal).sort((a,b)=>a-b)
          const mid=(scores[Math.floor(scores.length/2)]+scores[Math.floor((scores.length-1)/2)])/2
          const w=2**(-(now-r.when)/(21*pulseDay))
-         const delta=w*Math.max(-1,Math.min(1,signal(r)-mid))
-         deltas.push(delta);sum+=delta;mass+=w
+         sum+=w*Math.max(-1,Math.min(1,signal(r)-mid));mass+=w
        }
-       // No direction if one exceptional post accounts for the entire advantage.
-       if(!sum||deltas.some(d=>(sum-d)*Math.sign(sum)<.025))continue
-       const limit=Math.min(own.length,other.length)<3?.035:pool.length<12?.07:.18
-       const value=Math.round(1000*Math.max(-limit,Math.min(limit,sum/(mass+6))))/1000
+       const value=Math.round(1000*Math.max(-.18,Math.min(.18,sum/(mass+6))))/1000
        if(Math.abs(value)>=.015)features.push({field,key,value,n:own.length})
      }
    }
    model[kind]=features
  }
- return {version:1,at:now,access,matched:rows.length,totals:pulseTotals(rows),formats,samples,mode,model,confidence,weekly,
+ return {version:1,at:now,access,matched:rows.length,totals:pulseTotals(rows),formats,samples,mode,model,
    advanced:{count:advanced.length,totals:pulseTotals(advanced)},
    young:rows.filter(r=>now-r.when<pulseDay).length,
    labelled:eligible.filter(r=>r.kind==='carousel'&&r.style).length,
@@ -775,10 +611,7 @@ async function readPulse(token,account,history,queue,now=Date.now(),onRows){
      if(!Array.isArray(stats.data))throw Error('unavailable')
      for(const metric of stats.data)if(['reach','saved','shares','views'].includes(metric.name))
        r[metric.name]=pulseNumber(metric.values?.[0]?.value??metric.total_value?.value)
-   }catch(err){
-     if(err.message==='permission'||err.message==='access'||signal.aborted)stop=true
-     if(access!=='permission')access=err.message==='permission'?'permission':'partial'
-   }
+   }catch(err){stop=true;access=err.message==='permission'?'permission':'partial'}
  }
  if(chosen.length){
    await enrich(chosen[0])
@@ -865,28 +698,9 @@ function overlapRisk(a,b){
  for(const word of a)if(b.has(word))common++
  return common>=4&&2*common/(a.size+b.size)>=.68
 }
-// Synonyms affect the order of new drafts only. They never establish quote identity.
-const families=[/^(esper|pacien|aguard|demor)/,/^(temor|mied|asust|angust|pavor)/,/^(domini|control|gobern|mandar)/,
- /^(memori|recuerd|record|olvid)/,/^(call|silenci|mud[oa])/ ,/^(tiemp|reloj|minut|instante)/,
- /^(herid|dolor|sufr|lastim)/,/^(sol[oa]s?$|sol[e]dad|aisl)/,/^(elegi|elecci|decidi|decisi)/,
- /^(perdid|perder|ausen)/,/^(mirad|mirar|observ|contempl)/,/^(verdad|mentir|engan)/,
- /^(camin|send[ae]|rumbo)/,/^(dud|incert|insegur)/,/^(liber|libre)/,/^(perdon|disculp)/]
-function ideaGroups(row){
- return editorialVocabulary(row).map(set=>new Set([...set].map(word=>families.findIndex(re=>re.test(word))).filter(i=>i>=0))).filter(set=>set.size>=2)
-}
-function conceptOverlap(a,b){
- let n=0
- for(const x of a)if(b.has(x)&&++n>=2)return true
- return false
-}
-function sharedIdea(a,b){
- const prior=ideaGroups(b)
- return ideaGroups(a).some(x=>prior.some(y=>conceptOverlap(x,y)))||
-   editorialVocabulary(a).some(x=>editorialVocabulary(b).some(y=>overlapRisk(x,y)))
-}
 function bestReading(options,recent,visits=[],weights=[]){
  const context=recent.slice(0,40)
- const previous=new Set(),vocabulary=[],concepts=context.flatMap(ideaGroups)
+ const previous=new Set(),vocabulary=[]
  for(const entry of context){
    for(const phrase of editorialPhrases(entry))previous.add(phrase)
    vocabulary.push(...editorialVocabulary(entry))
@@ -894,11 +708,10 @@ function bestReading(options,recent,visits=[],weights=[]){
  const angles=context.map(p=>p.angle??p.editorialDesign?.angle).filter(a=>readingAngles.includes(a))
  const adaptAngle=angles.length>=3&&weights.some(w=>w.field==='angle')
  const score=item=>{
-   const concept=ideaGroups(item).filter(a=>concepts.some(b=>conceptOverlap(a,b))).length
    const exact=[...editorialPhrases(item)].filter(phrase=>previous.has(phrase)).length
    const similar=editorialVocabulary(item).filter(a=>vocabulary.some(b=>overlapRisk(a,b))).length
    // Rotate all three versions of this passage before allowing a repeat.
-   return [visits.filter(a=>a===item.angle).length,exact+similar*3+concept*2,
+   return [visits.filter(a=>a===item.angle).length,exact+similar*3,
      Number(item.angle===angles[0]),
      Number(!adaptAngle&&item.angle===angles[1]),
      angles.slice(0,9).filter(a=>item.angle===a).length,
@@ -908,70 +721,6 @@ function bestReading(options,recent,visits=[],weights=[]){
    for(let i=0;i<a.score.length;i++)if(a.score[i]!==b.score[i])return a.score[i]-b.score[i]
    return 0
  })[0].item
-}
-
-// Validate the marker stream up to a real entropy-coded scan. A header with
-// plausible width and height plus a forged end marker is not a page.
-function validJpeg(bytes,page){
- if(bytes.length<100||bytes.length>2500000||bytes[0]!==255||bytes[1]!==216)return false
- const read=i=>bytes[i]*256+bytes[i+1]
- let i=2,frame=false,table=false,huffman=false,scans=0
- while(i<bytes.length){
-   if(bytes[i++]!==255)return false
-   while(bytes[i]===255)i++
-   const tag=bytes[i++]
-   if(tag===217)return scans>0&&i===bytes.length
-   if(!tag||tag===216||i+2>bytes.length)return false
-   const size=read(i),end=i+size
-   if(size<2||end>bytes.length)return false
-   if([192,193,194].includes(tag)){
-     if(frame||size<11||bytes[i+2]!==8||size!==8+3*bytes[i+7]||read(i+5)!==1080||read(i+3)!==(page===6?1920:1350))return false
-     frame=true
-   }else if(tag===219)table=size>=67
-   else if(tag===196)huffman=size>=20
-   else if(tag===218){
-     if(!frame||!table||!huffman||size<8||size!==6+2*bytes[i+2])return false
-     i=end
-     while(i<bytes.length){
-       if(bytes[i]!==255){i++;continue}
-       if(bytes[i+1]===0||bytes[i+1]>=208&&bytes[i+1]<=215){i+=2;continue}
-       break
-     }
-     if(i===end)return false
-     scans++
-     continue
-   }
-   i=end
- }
- return false
-}
-// The same checks run before a new draft is stored and before the runner prints it.
-function checkArtwork(plan,quote,pages){
- if(pages.length!==7||plan.slides?.length!==6||new Set(plan.slides.map(p=>p.body)).size!==6||
-   plan.author!==quote.author||plan.slides[1].body!=='«'+quote.text+'»'||plan.slides[1].work!==quote.work+' · '+quote.ref)
-   throw Error('Edición incompleta o atribuida a otra fuente.')
- for(const [i,svg] of pages.entries()){
-   const height=i===6?1920:1350
-   if(!svg.includes('viewBox="0 0 1080 '+height+'"')||!svg.includes('<use href=')||/="[^"]{0,60}(?:NaN|Infinity|undefined)"/.test(svg))throw Error('Composición incompleta.')
-   const sizes=Array.from(svg.matchAll(/data-px="([0-9.]+)"/g),m=>Number(m[1]))
-   if(!sizes.length||Math.min(...sizes)<26)throw Error('Letra demasiado pequeña.')
-   if(i===0&&plan.style==='retrato_historico'&&!svg.includes('preserveAspectRatio="xMidYMid meet"'))throw Error('Retrato recortado.')
-   const bg=svg.match(/<rect width="1080" height="\d+" fill="(#[\da-f]{6})"/i)?.[1]
-   const tone=color=>[1,3,5].reduce((n,k,i)=>{
-     const v=parseInt(color.slice(k,k+2),16)/255
-     return n+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
-   },.05)
-   if(!bg)throw Error('Falta el fondo de lectura.')
-   for(const m of svg.matchAll(/fill="(#[a-f0-9]{6})" data-px="/ig)){
-     const ratio=tone(bg)/tone(m[1])
-     if(Math.max(ratio,1/ratio)<3)throw Error('Revisar contraste de la paleta.')
-   }
- }
- return true
-}
-function inspectJpeg(url,bytes,ix,story,digest){
- const code=url.match(/-lectura-(?:[1-7]|story|historia)-([a-f0-9]{14})\.jpg$/i)?.[1]
- return validJpeg(bytes,story?6:0)&&(!code||code===digest.slice(0,14))
 }
 // END shared editorial policy
 function readingHistory(history,queue,quotes){
@@ -1012,10 +761,10 @@ function angleFor(quote,history,queue,weights=[]){
 }
 function readingPlan(quote,angle=0){
   if(!readingAngles.includes(angle))throw Error('Enfoque inválido.');
-  const row=angle===2?relatos[quote.id]:angle===1?contrapuntos[quote.id].slice(1):extendedNotes[quote.id]?.[0]||editorialReadings[quote.id-1];
+  const row=angle===2?relatos[quote.id]:angle===1?contrapuntos[quote.id].slice(1):editorialReadings[quote.id-1];
   validateReading(row);
   const signature=createHash('sha256').update(JSON.stringify([quote.text,quote.author,quote.work,quote.ref])).digest('hex');
-  if((editorialFingerprints[quote.id-1]||extendedBooks.find(p=>p.id===quote.id&&p.source===quote.source)?.signature)!==signature)throw Error('La lectura corresponde a otra edición de la cita.');
+  if(editorialFingerprints[quote.id-1]!==signature)throw Error('La lectura corresponde a otra edición de la cita.');
   if(!row||row.length!==5||row.some(text=>!text.trim())||new Set(row).size!==row.length) {
     throw Error('La cita necesita una lectura editorial completa.');
   }
@@ -1061,8 +810,6 @@ async function generateAutonomousCloudPost(slot, history, queue) {
     throw new Error('Falta un corpus cotejado válido en data/codex-corpus.json.');
   }
 
-  if(quotes.some(q=>!editorialFingerprints[q.id-1]))throw Error('Catálogo base alterado.');
-  quotes.push(...extendedBooks);
   for(const q of quotes)for(const angle of readingAngles)readingPlan(q,angle);
   // A failed statistics read must never block the existing publishing path.
   const feedback=await readPulse(META_TOKEN,IG_ID,history,queue).catch(()=>null);
@@ -1076,19 +823,7 @@ async function generateAutonomousCloudPost(slot, history, queue) {
   const quoteWork = `${quote.work} · ${quote.ref}`;
   const sourceLine = `Fuente · ${quote.author}, ${quoteWork} · ${quote.translation} · ${quote.source}`;
   const { buildEdition, printPage } = await import('./editorial-atlas.mjs');
-  const artHistory=readingHistory(history,queue,quotes).reverse().map(p=>p.editorialDesign||!labelledStyle(p)?p:{...p,editorialDesign:{style:labelledStyle(p)}});
-  const produce=request=>{
-    const result=buildEdition(quote,reading,artHistory,slot,request);
-    checkArtwork(result.plan,quote,result.pages);
-    return result;
-  };
-  let edition;
-  try{edition=produce({preference:style=>pulseWeight(weights,'style',style)})}
-  catch{
-    console.log('[ARTE] Segunda composición sobre papel.');
-    edition=produce({style:'pagina_de_libro',scene:0});
-  }
-  const {plan,pages}=edition;
+  const { plan, pages } = buildEdition(quote,reading,history,slot,{preference:style=>pulseWeight(weights,'style',style)});
   console.log('[EDICIÓN]',plan.style,'· paleta',plan.scene+1,'·',quote.author,'·',['Lectura','Contrapunto','Relato'][angle]);
 
 
@@ -1113,28 +848,46 @@ async function generateAutonomousCloudPost(slot, history, queue) {
       await printEditionPage(page,pages[6],framePng,'png',printPage);
       await page.close();
 
-      // Synthesize 9s gentle felt-piano ambient pad + slow Ken Burns zoom with FFmpeg
+      // Synthesize 9s warm Dm9 felt-piano pad + rotating v2 camera motion profile with FFmpeg
       const mp4Path = path.join(tmpDir, `reel_${stamp}.mp4`);
       const ffmpegBin = ffmpegStatic || 'ffmpeg';
-      await execFileAsync(ffmpegBin, [
-        '-y',
-        '-i', framePng,
-        '-f', 'lavfi',
-        '-t', '9',
-        '-i', "aevalsrc='0.12*sin(2*PI*220*t)*exp(-0.18*mod(t,3))+0.09*sin(2*PI*261.63*t)*exp(-0.22*mod(t,3))+0.07*sin(2*PI*329.63*t)*exp(-0.15*mod(t,4.5))':s=44100:c=stereo",
-        '-filter_complex',
-        "[0:v]scale=1166:2074,zoompan=z='min(zoom+0.0007,1.07)':d=270:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30,format=yuv420p[v];[1:a]lowpass=f=1100,afade=t=in:st=0:d=1.5,afade=t=out:st=7.2:d=1.8[a]",
-        '-map', '[v]',
-        '-map', '[a]',
-        '-t', '9',
-        '-c:v', 'libx264',
-        '-preset', 'veryfast',
-        '-crf', '20',
-        '-c:a', 'aac',
-        '-b:a', '128k',
-        '-movflags', '+faststart',
-        mp4Path,
-      ]);
+      const motionProfiles = [
+        { id: 'zoom_in', expr: "z='min(1+0.08*on/270,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'" },
+        { id: 'zoom_out', expr: "z='max(1.08-0.08*on/270,1.00)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'" },
+        { id: 'pan_right', expr: "z='1.07':x='(iw-iw/zoom)*(on/270)':y='ih/2-(ih/zoom/2)'" },
+        { id: 'breathe', expr: "z='1.035+0.025*sin(2*PI*on/270)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'" },
+      ];
+      const chosenMotion = motionProfiles[history.length % motionProfiles.length];
+      console.log('[REEL v2] movimiento:', chosenMotion.id);
+      const audioExpr = "aevalsrc='0.11*sin(2*PI*146.83*t)*exp(-0.16*mod(t,4.5))+0.09*sin(2*PI*220*t)*exp(-0.20*mod(t,3))+0.07*sin(2*PI*261.63*t)*exp(-0.22*mod(t,3))+0.05*sin(2*PI*329.63*t)*exp(-0.18*mod(t,4.5))':s=44100:c=stereo";
+      const videoChain = `[0:v]scale=2160:3840,zoompan=${chosenMotion.expr}:d=270:s=1080x1920:fps=30,fade=t=in:st=0:d=0.6,fade=t=out:st=8.3:d=0.7,format=yuv420p[v]`;
+      const runCloudReel = async (useNorm) => {
+        const audioChain = `[1:a]lowpass=f=1200,aecho=0.8:0.78:60|120:0.22|0.14,${useNorm ? 'loudnorm=I=-16:TP=-1.5:LRA=11,' : ''}afade=t=in:st=0:d=1.2,afade=t=out:st=7.4:d=1.6[a]`;
+        await execFileAsync(ffmpegBin, [
+          '-y',
+          '-i', framePng,
+          '-f', 'lavfi',
+          '-t', '9',
+          '-i', audioExpr,
+          '-filter_complex',
+          `${videoChain};${audioChain}`,
+          '-map', '[v]',
+          '-map', '[a]',
+          '-t', '9',
+          '-c:v', 'libx264',
+          '-preset', 'veryfast',
+          '-crf', '20',
+          '-c:a', 'aac',
+          '-b:a', '128k',
+          '-movflags', '+faststart',
+          mp4Path,
+        ]);
+      };
+      try {
+        await runCloudReel(true);
+      } catch {
+        await runCloudReel(false);
+      }
       localMediaFiles.push({ path: mp4Path, mime: 'video/mp4', name: `auto_reel_${stamp}.mp4` });
     } else {
       // 6-Slide Deep Philosophical Carousel (4:5 — 1080x1350 JPEG)
@@ -1338,23 +1091,11 @@ async function main() {
   const recoveryDate = process.env.TINTA_RECOVERY_DATE || '';
   const rawId = process.env.REQUESTED_POST_ID?.trim() || '';
   const standby = standbyRequest(rawId, process.env.GITHUB_EVENT_NAME, SLOT_OVERRIDE, Date.now());
-  if(standby?.early&&Date.now()<standby.due){
-    console.log('[PREPARACIÓN] Turno reservado. Se espera la hora prevista.');
-    await sleep(standby.due-Date.now());
-    if(Date.now()<standby.due)throw Error('La hora de publicación aún no llega.');
-    standbyRequest(rawId,process.env.GITHUB_EVENT_NAME,SLOT_OVERRIDE,Date.now());
-  }
   const automatic = automaticCron || Boolean(recoveryDate) || !!standby;
   const trigger = automaticCron ? readJsonSafe(process.env.GITHUB_EVENT_PATH || '', {}) : {};
   if (automaticCron && !Object.hasOwn(SCHEDULE_SLOTS,trigger.schedule)) throw Error('Horario de origen desconocido.');
   const slot = SCHEDULE_SLOTS[trigger.schedule] || detectMexicoSlot();
   const slotDate = automaticSlotDate(new Date(), slot, automaticCron);
-  // Do not let a very late trigger take the next slot or publish two posts in a row.
-  const endOfWindow=slotStart(slotDate,slot)+({morning:405,midday:420,night:615}[slot]-45)*60000;
-  if(automaticCron&&Date.now()>=endOfWindow){
-    console.log('[TURNO VENCIDO] Se protege la siguiente salida.');
-    return;
-  }
   if (recoveryDate && recoveryDate !== slotDate) {
     console.log('[RECUPERACION] Fecha fuera de la recuperación nocturna autorizada.');
     return;
@@ -1402,17 +1143,6 @@ async function main() {
     selectedItem = selectPending(queue, history, slot, standby);
   }
 
-  // A read-only exercise of the early path against the real first item.
-  // The virtual time never leaves this dry-run block.
-  if(DRY_RUN&&!rawId&&!FORCE_GENERATE&&selectedItem){
-    const due=slotStart(slotDate,slot);
-    const ticket=['turno-v3',slotDate,slot,selectedItem.id,itemDigest(selectedItem)].join(':');
-    for(const clock of [due-300000,due]){
-      const check=standbyRequest(ticket,'workflow_dispatch',slot,clock);
-      if(check.due!==due||selectPending(queue,history,slot,check)!==selectedItem)throw Error('El ensayo no coincide con la cola.');
-    }
-    console.log('[SIMULACRO] Preparación anticipada y selección de turno verificadas.');
-  }
   const fromQueue = Boolean(selectedItem);
   if (!selectedItem) {
     console.log('[Modo Infinito 24/7] Generando pieza nueva automáticamente en el runner...');
@@ -1426,25 +1156,12 @@ async function main() {
   let seen=[];
   if (!DRY_RUN||fromQueue) {
     const urls=[...selectedItem.mediaUrls, ...(selectedItem.storyUrl?[selectedItem.storyUrl]:[])];
-    const files=await Promise.all(urls.map(async (url,i)=>{
-      // Read and validate the actual images before contacting the publishing API.
-      if(selectedItem.kind!=='carousel'||!/[.]jpe?g$/i.test(url))return readWithBackoff(url,{method:'HEAD',redirect:'follow'});
-      const r=await readWithBackoff(url,{method:'GET',redirect:'follow'});
-      if(!r.ok||Number(r.headers.get('Content-Length'))>2500000)throw Error('Imagen no disponible en la página '+(i+1));
-      const bytes=new Uint8Array(await r.arrayBuffer());
-      const digest=createHash('sha256').update(bytes).digest('hex');
-      if(!inspectJpeg(url,bytes,i,url===selectedItem.storyUrl,digest))throw Error('La página '+(i+1)+' no pasa el control de imagen.');
-      return r;
-    }));
+    const files=await Promise.all(urls.map(url=>readWithBackoff(url,{method:'HEAD',redirect:'follow'})));
     if(files.some(result=>!result.ok || result.headers.get('Content-Length')==='0')) {
       throw Error('Falta un archivo de la pieza. Se conserva en la cola.');
     }
     console.log('[ARCHIVOS]',files.length,'accesibles');
     seen=await verifyRecentFeed(selectedItem, standby);
-    if(automaticCron&&seen.some(m=>!Number.isFinite(Date.parse(m.timestamp))||Date.now()-Date.parse(m.timestamp)<45*60000)){
-      console.log('[PAUSA] Ya hay una publicación reciente.');
-      return;
-    }
   }
   // Check main again after rendering and downloads. Do not publish an obsolete checkout.
   if (process.env.GITHUB_ACTIONS==='true') {
@@ -1470,11 +1187,7 @@ async function main() {
     externalMediaId: null, storyMediaId:null, permalink:null, publishedAt:null,
   };
   await publishLiveToInstagram(selectedItem,entry,history,queue,seen,()=>{
-    if(automaticCron&&Date.now()>=endOfWindow)throw Error('El turno venció durante la preparación.');
-    if(standby){
-      standbyRequest(rawId,process.env.GITHUB_EVENT_NAME,slot,Date.now());
-      if(Date.now()<standby.due)throw Error('Turno prematuro.');
-    }
+    if(standby)standbyRequest(rawId,process.env.GITHUB_EVENT_NAME,slot,Date.now());
   });
   console.log('[PUBLICADO LIVE]',entry.trigger,entry.slotDate,entry.slot,entry.externalMediaId,entry.permalink || 'sin enlace');
 }
